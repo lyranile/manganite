@@ -1,7 +1,5 @@
-# Environment
-if [ -f "$HOME/.profile" ]; then
-	source "$HOME/.profile"
-fi
+# Brew
+BREW_PREFIX="${BREW_PREFIX:-/home/linuxbrew/.linuxbrew}"
 
 # History
 HISTFILE=${HISTFILE:-$HOME/.zsh_history}
@@ -87,7 +85,7 @@ bindkey '\e[F' end-of-line
 bindkey '^I' menu-complete
 bindkey '\e[Z' reverse-menu-complete
 
-# Shared
-if [ -f "$HOME/.shellrc" ]; then
-	source "$HOME/.shellrc"
+# Interactive
+if [ -f "$HOME/.profile" ]; then
+	source "$HOME/.profile"
 fi

@@ -7,7 +7,7 @@ set -eoux pipefail
 rm -rf /var/lib/dnf /var/lib/rpm-state /var/lib/xkb \
 	/var/lib/power-profiles-daemon /var/lib/greetd /var/roothome/.cache || true
 
-rm -rf /run/* /run/.[!.]* /tmp/* /tmp/.[!.]* /var/tmp/* /var/tmp/.[!.]* 2>/dev/null || true
+find /run /tmp /var/tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true
 
 dnf5 clean all || true
 

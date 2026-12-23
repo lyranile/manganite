@@ -39,7 +39,7 @@ PACKAGES=(
 dnf5 -y install "${PACKAGES[@]}"
 
 mkdir -p /boot/efi
-cp -ra /usr/lib/efi/*/*/EFI /boot/efi 2>/dev/null || true
+cp -Rd --preserve=all /usr/lib/efi/*/*/EFI /boot/efi 2>/dev/null || true
 
 mkdir -p /etc/skel/.config
 rm -rf /var/roothome/.cache

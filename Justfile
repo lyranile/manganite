@@ -315,6 +315,38 @@ rebuild-raw $target_image=("localhost/" + image_name) $tag=default_tag: && (_reb
 rebuild-iso $target_image=("localhost/" + image_name) $tag=default_tag: (build target_image tag)
     just build-installer-iso ${target_image} ${tag}
 
+# Build a live ISO (titanoboa) with the published image embedded as the offline install payload
+# Usage: just build-live-iso [iso_name] [target_image]
+# Example: just build-live-iso manganite-nvidia-open-amd64 ghcr.io/lyranile/manganite-nvidia-open:latest
+[group('Build Virtual Machine Image')]
+build-live-iso $iso_name=image_name $target_image=("ghcr.io/lyranile/" + image_name + ":latest"):
+    #!/usr/bin/env bash
+    set -eoux pipefail
+
+    podman build --pull=newer --tag "localhost/manganite-live:latest" \
+      --build-arg "BASE_IMAGE=${target_image}" \
+      --build-arg "TARGET_IMAGE=${target_image}" \
+      --file iso/Containerfile .
+
+    mkdir -p output
+    bash iso/titanoboa/main.sh "localhost/manganite-live:latest" output
+
+    if [[ "${iso_name}" != "Manganite-Live" ]]; then
+      mv -f "output/Manganite-Live.iso" "output/${iso_name}.iso"
+    fi
+    (cd output && sha256sum "${iso_name}.iso" | tee "${iso_name}.iso-CHECKSUM")
+
+# Run the live ISO in a VM (builds it first if needed)
+[group('Run Virtual Machine')]
+run-live-iso $iso_name=image_name $target_image=("ghcr.io/lyranile/" + image_name + ":latest"):
+    #!/usr/bin/env bash
+    set -eoux pipefail
+
+    if ! find output -type f -iname '*.iso' 2>/dev/null | grep -q .; then
+      just build-live-iso "${iso_name}" "${target_image}"
+    fi
+    just run-iso "${target_image}"
+
 # Run a virtual machine with the specified image type and configuration
 _run $target_image $tag $type $config:
     #!/usr/bin/env bash

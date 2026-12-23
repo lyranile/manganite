@@ -1,0 +1,16 @@
+# Live environment image: the installed manganite image plus Anaconda,
+# livesys and the embedded offline install payload.
+# Build with --build-arg BASE_IMAGE=... --build-arg TARGET_IMAGE=... (see Justfile).
+ARG BASE_IMAGE="ghcr.io/lyranile/manganite:latest"
+
+FROM ${BASE_IMAGE}
+
+ARG TARGET_IMAGE
+
+ENV TARGET_IMAGE=${TARGET_IMAGE}
+
+COPY iso/live_files /
+COPY iso/build.sh /tmp/build.sh
+
+RUN --mount=type=cache,target=/var/cache/libdnf5,id=libdnf5-liveiso \
+	bash /tmp/build.sh

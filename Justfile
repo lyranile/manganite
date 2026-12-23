@@ -54,7 +54,6 @@ clean:
     #!/usr/bin/env bash
     set -eoux pipefail
     rm -rf _build* output sbom_out
-    rm -f previous.manifest.json changelog.md output.env /tmp/*-tags.json
 
 # Sudo Clean Repo
 [group('Utility')]

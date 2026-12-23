@@ -4,13 +4,13 @@ on:
   pull_request:
     paths:
       - "Justfile"
-      - "just/*"
+      - "**/*.just"
   push:
     branches:
       - main
     paths:
       - "Justfile"
-      - "just/*"
+      - "**/*.just"
 
 permissions: {}
 

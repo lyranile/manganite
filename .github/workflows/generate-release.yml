@@ -1,77 +1,65 @@
+name: Generate Release
 on:
-  workflow_call:
-    inputs:
-      stream_name:
-        description: "Release Tag (e.g. stable, latest)"
-        type: string
-        required: true
   workflow_dispatch:
     inputs:
-      handwritten:
-        description: "Small Changelog about changes in this build"
-      stream_name:
-        description: "Release Tag (e.g. stable, latest)"
+      stream:
+        description: "Release stream"
         required: true
         type: choice
         options:
-          - '["stable"]'
+          - stable
+        default: stable
 
 permissions: {}
 
-name: Generate Release
 jobs:
   generate-release:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        version: ${{ fromJson( inputs.stream_name ) }}
-
     steps:
-      - name: Checkout last 500 commits (for <commits> to work)
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 500
-          ref: stable-f45
+          fetch-depth: 0
+          fetch-tags: true
 
-      - name: Install Just
-        run: |
-          /home/linuxbrew/.linuxbrew/bin/brew install just
-          echo "/home/linuxbrew/.linuxbrew/bin" >> $GITHUB_PATH
+      - name: Install git-cliff
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: git-cliff
+          fallback: none
 
-      - name: Check Just Syntax
+      - name: Determine release tag
+        id: tag
         shell: bash
-        run: |
-          just check
-
-      - name: Install ORAS
-        uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
-
-      - name: Generate Release Text
-        id: generate-release-text
         env:
-          MATRIX_VERSION: "${{ matrix.version }}"
-          HANDWRITTEN: "${{ inputs.handwritten }}"
-        shell: bash
+          STREAM: ${{ inputs.stream }}
         run: |
-          just changelogs "${MATRIX_VERSION}" "${HANDWRITTEN}"
-          source ./output.env
-          echo "title=${TITLE}" >> $GITHUB_OUTPUT
-          echo "tag=${TAG}" >> $GITHUB_OUTPUT
+          date="$(date -u +%Y%m%d)"
+          tag="${STREAM}-${date}"
+          suffix=1
+          while git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; do
+            tag="${STREAM}-${date}.${suffix}"
+            suffix=$((suffix + 1))
+          done
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "title=Manganite ${tag}" >> "$GITHUB_OUTPUT"
+
+      - name: Generate changelog
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: git-cliff -r . --tag "${TAG}" --latest --output CHANGELOG.md
 
       - name: Create Release
-        if: contains(fromJson('["stable"]'), matrix.version) && (github.event.schedule == '0 1 * * TUE' || contains(fromJson('["workflow_dispatch", "workflow_call"]'), github.event_name))
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TITLE: ${{ steps.generate-release-text.outputs.title }}
-          TAG: ${{ steps.generate-release-text.outputs.tag }}
-          BODY_PATH: ./changelog.md
+          TAG: ${{ steps.tag.outputs.tag }}
+          TITLE: ${{ steps.tag.outputs.title }}
         run: |
-          gh release create \
-          "${TAG}" \
-          --title "${TITLE}" \
-          -F "${BODY_PATH}" \
-          --latest
+          gh release create "${TAG}" \
+            --target "$(git rev-parse HEAD)" \
+            --title "${TITLE}" \
+            --notes-file CHANGELOG.md \
+            --latest

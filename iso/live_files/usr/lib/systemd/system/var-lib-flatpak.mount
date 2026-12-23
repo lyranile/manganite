@@ -1,0 +1,11 @@
+[Unit]
+Description=Overlay so live flatpak changes stay out of the squashfs and can be copied to the installed system
+Conflicts=umount.target
+
+[Mount]
+Type=overlay
+What=overlay
+Where=/var/lib/flatpak
+Options=lowerdir=/var/lib/flatpak,upperdir=/run/overlay/flatpak,workdir=/run/overlay/flatpak.work
+[Install]
+WantedBy=local-fs.target

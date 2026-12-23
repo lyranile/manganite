@@ -1,0 +1,10 @@
+label: "Manganite-Live"
+grub2:
+  timeout: 3
+  entries:
+    - name: "Try or Install Manganite"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=Manganite-Live enforcing=0 rd.live.image inst.profile=manganite"
+      initrd: "/images/pxeboot/initrd.img"
+    - name: "Try or Install Manganite (Basic Graphics)"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=Manganite-Live enforcing=0 rd.live.image inst.profile=manganite nomodeset"
+      initrd: "/images/pxeboot/initrd.img"

@@ -1,0 +1,3 @@
+docker:
+  ghcr.io/lyranile:
+    use-sigstore-attachments: true

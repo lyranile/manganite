@@ -19,12 +19,12 @@ fi
 
 while IFS=: read -r name _ uid _ _ _ shell; do
 	case "$shell" in
-		/bin/sh|/bin/bash|/usr/bin/sh|/usr/bin/bash)
-			if [ "$uid" -ge 1000 ] || [ "$name" = "root" ]; then
-				usermod -s /usr/bin/zsh "$name"
-			fi
-			;;
+	/bin/sh | /bin/bash | /usr/bin/sh | /usr/bin/bash)
+		if [ "$uid" -ge 1000 ] || [ "$name" = "root" ]; then
+			usermod -s /usr/bin/zsh "$name"
+		fi
+		;;
 	esac
-done < /etc/passwd
+done </etc/passwd
 
 echo "::endgroup::"

@@ -1,0 +1,12 @@
+disable brew-bundle.service
+disable brew-setup.service
+disable flatpak-preinstall.service
+disable flatpak-system-update.timer
+disable flatpak-user-update.timer
+disable rpm-ostreed-automatic.timer
+disable systemd-firstboot.service
+enable greetd.service
+enable livesys-late.service
+enable livesys.service
+enable var-lib-flatpak.mount
+enable var-tmp.mount

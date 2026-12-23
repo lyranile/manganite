@@ -1,0 +1,53 @@
+#!/bin/sh
+#
+# livesys-umbriel: set up the live session.
+#
+# Fedora's livesys core normally creates `liveuser` and runs this script
+# before any graphical session starts. We still ensure the account exists
+# here, then point greetd at an autologin Umbriel session for it and
+# restart greetd so the config is re-read. This runs at boot (not just at
+# image build time), which is what makes the live user actually show up:
+# a build-time-only greetd config gets reset by tmpfiles/ostree /etc
+# handling before greetd ever sees it.
+
+# Ensure the liveuser account exists and is usable for autologin.
+if ! id liveuser >/dev/null 2>&1; then
+	useradd -m -U -s /usr/bin/zsh -G wheel,video,input,audio liveuser 2>/dev/null || true
+fi
+passwd -d liveuser 2>/dev/null || true
+mkdir -p /home/liveuser
+
+# Populate the home directory from /etc/skel on first boot.
+if [ ! -e /home/liveuser/.zshrc ] && [ -d /etc/skel ]; then
+	cp -a /etc/skel/. /home/liveuser/ 2>/dev/null || true
+fi
+
+# Start Noctalia with the Umbriel session.
+mkdir -p /home/liveuser/.config/umbriel
+cat > /home/liveuser/.config/umbriel/overrides.toml <<'EOF'
+[general]
+autostart = ["noctalia"]
+EOF
+
+# Autologin liveuser into Umbriel via greetd.
+session_cmd="/usr/bin/start-umbriel"
+if [ ! -x "$session_cmd" ]; then
+	session_cmd="/usr/bin/umbriel"
+fi
+mkdir -p /etc/greetd
+cat > /etc/greetd/config.toml <<EOF
+[terminal]
+vt = 1
+
+[default_session]
+command = "$session_cmd"
+user = "liveuser"
+
+[initial_session]
+command = "$session_cmd"
+user = "liveuser"
+EOF
+chmod 644 /etc/greetd/config.toml
+systemctl restart greetd.service 2>/dev/null || systemctl try-restart greetd.service 2>/dev/null || true
+
+chown -R liveuser:liveuser /home/liveuser 2>/dev/null || true

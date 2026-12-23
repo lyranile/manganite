@@ -1,2 +1,4 @@
 [install]
 root-fs-type = "btrfs"
+# Used during installation for signed images (live ISO sets the signed origin).
+enforce-container-sigpolicy = true

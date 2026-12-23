@@ -30,7 +30,7 @@ Manganite's mission is to provide a small, reliable, and hackable desktop operat
 
 ### Installation
 
-The easiest way to try Manganite is to install from a disk image produced by the [`build-disk.yml`](./.github/workflows/build-disk.yml) workflow. Trigger that workflow (or download the artifact from the latest run) to get an installer ISO, then boot it and follow the installer. The installer switches the target system to `ghcr.io/lyranile/manganite:latest` in place.
+The easiest way to try Manganite is the live ISO from the [`build-live-iso.yml`](./.github/workflows/build-live-iso.yml) workflow: boot it, and the Umbriel session starts with the Anaconda installer open. The published image is embedded in the ISO, so installation works offline and the installed system tracks `ghcr.io/lyranile/manganite:latest` (or `-nvidia-open`) as a signed image. To build one locally: `just build-live-iso`. The legacy installer ISO from [`build-disk.yml`](./.github/workflows/build-disk.yml) is still available as a fallback.
 
 > **Note:** A hosted ISO download link and a project website are not published yet. See [Information needed](#information-needed) below.
 

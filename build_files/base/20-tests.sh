@@ -32,6 +32,9 @@ test -f /etc/greetd/config.toml
 test -f /var/lib/noctalia-greeter/greeter.toml
 test -f /etc/skel/.profile
 test -f /etc/skel/.zshrc
+test -f /usr/share/containers/policy.json
+test -f /usr/share/pki/containers/lyranile.pub
+grep -q 'ghcr.io/lyranile' /usr/share/containers/policy.json
 
 echo "All main image smoke tests passed."
 

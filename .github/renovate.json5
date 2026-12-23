@@ -2,9 +2,6 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:best-practices"],
 
-  // Keep Renovate off it so the two tools don't open conflicting PRs.
-  "ignorePaths": ["tools/chunkah/Dockerfile"],
-
   "packageRules": [
     {
       "automerge": true,

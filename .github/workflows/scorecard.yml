@@ -14,8 +14,8 @@ on:
   push:
     branches: ["main"]
 
-# Declare default permissions as read only.
-permissions: read-all
+# Declare default permissions as none; jobs grant only what they need.
+permissions: {}
 
 jobs:
   analysis:
@@ -28,8 +28,7 @@ jobs:
       security-events: write
       # Needed to publish results and get a badge (see publish_results below).
       id-token: write
-      # Uncomment the permissions below if installing in a private repository.
-      # contents: read
+      contents: read
       # actions: read
 
     steps:

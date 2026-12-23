@@ -15,7 +15,7 @@
 🌐 **Packages:**
 
 - Base: [`ghcr.io/lyranile/manganite:latest`](https://github.com/lyranile/manganite/pkgs/container/manganite)
-- NVIDIA Open: [`ghcr.io/lyranile/manganite-nvidia-open:latest`](https://github.com/lyranile/manganite-nvidia-open/pkgs/container/manganite-nvidia-open)
+- NVIDIA Open: [`ghcr.io/lyranile/manganite-nvidia-open:latest`](https://github.com/lyranile/manganite/pkgs/container/manganite-nvidia-open)
 
 ## Mission
 
@@ -90,11 +90,11 @@ sudo systemctl reboot
 - **Base**: Universal Blue `base-main` (Fedora 45, desktop-free).
 - **Compositor**: Umbriel (nightly, from Terra) + `xdg-desktop-portal-umbriel`.
 - **Shell**: Noctalia (with `noctalia-greeter` on `greetd`).
-- **Terminal / tools**: Ghostty, Yazi, Zsh (with Zinit), Starship, fastfetch, eza, bat, fzf, zoxide, just, go-task, and more.
+- **Terminal / tools**: Ghostty, Micro, Zsh (with Zinit), Starship, and Homebrew CLI tools (fastfetch, eza, bat, fzf, zoxide, ripgrep, and more).
 - **Package manager**: Homebrew (via `ublue-os/brew`), unpacked on first boot; use `brew` for CLI tools instead of `mise`. A default `Brewfile` is shipped at `/usr/share/ublue-os/Brewfile` (install with `brew bundle --file=/usr/share/ublue-os/Brewfile`).
 - **GUI apps** (Flatpak, from Flathub): Firefox and a curated set of GNOME utilities.
-- **Graphics**: NVIDIA proprietary akmods with a pinned kernel (see [NVIDIA](#nvidia)).
-- **Updates**: `rpm-ostreed-automatic.timer`, `flatpak-system-update.timer`, and `flatpak-user-update.timer` enabled by default.
+- **Graphics**: NVIDIA open akmods with a pinned kernel (see [NVIDIA](#nvidia)).
+- **Updates**: `rpm-ostreed-automatic.timer` and `flatpak-user-update.timer` enabled by default.
 
 ## Secure Boot
 
@@ -111,19 +111,13 @@ sudo mokutil --import public_key.der
 
 The public key is available from the akmods repository: <https://github.com/ublue-os/akmods/raw/main/certs/public_key.der>
 
-If your image ships `ujust`, you can also run:
-
-```bash
-ujust enroll-secure-boot-key
-```
-
 ## NVIDIA
 
-The default build enables the proprietary NVIDIA stack (`NVIDIA_VARIANT="proprietary"`). It layers prebuilt open NVIDIA akmods and pins the kernel to the version the modules were built against, so do not upgrade the kernel independently. To build a plain (no-NVIDIA) image, set `NVIDIA=false` / `NVIDIA_VARIANT="none"` before building.
+The default build enables the open NVIDIA stack (`NVIDIA_VARIANT="open"`). It layers prebuilt open NVIDIA akmods and pins the kernel to the version the modules were built against, so do not upgrade the kernel independently. To build a plain (no-NVIDIA) image, set `NVIDIA_VARIANT="none"` before building.
 
 ## Building locally
 
-See the [Justfile](./Justfile) and the [original template documentation](#repository-contents) for build recipes. Quick start:
+See the [Justfile](./Justfile) and [Repository contents](#repository-contents) for build recipes. Quick start:
 
 ```bash
 just build
@@ -142,7 +136,7 @@ sudo just build   # rootful, for rebasing locally
 
 - **📰 Blog** — Coming soon
 - **💬 Discussions** — [GitHub Discussions](https://github.com/lyranile/manganite/discussions) (strongly recommended!)
-- **📖 Documentation** — [docs](./docs/) / [README](./README.md)
+- **📖 Documentation** — [README](./README.md)
 - **🔧 Contributing Guide** — [Contributing](#contributing)
 
 ## Community

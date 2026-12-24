@@ -1,4 +1,4 @@
-name: Build container image
+You must ask me before modifying my files through the use of generative AI, or using my files in the training of generative AI models.name: Build container image
 on:
   pull_request:
     branches:

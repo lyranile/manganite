@@ -100,10 +100,10 @@ bash | zsh | fish)
 
 	# List
 	if [ "$(command -v eza)" ]; then
-		ls() { eza --git --icons=auto --classify --group-directories-first --time-style=long-iso --color-scale "$@"; }
-		l() { ls --git-ignore "$@"; }
-		ll() { ls --all --header --long "$@"; }
-		tree() { ls --tree "$@"; }
+		alias ls='eza --icons=auto --group-directories-first'
+		alias l='eza --git-ignore --icons=auto --group-directories-first'
+		alias ll='eza --long --all --header --git --time-style=long-iso --icons=auto --group-directories-first'
+		alias tree='eza --tree --level=2 --icons=auto --group-directories-first'
 	fi
 
 	# Cat

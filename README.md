@@ -94,7 +94,7 @@ sudo systemctl reboot
 - **Package manager**: Homebrew (via `ublue-os/brew`), unpacked on first boot; use `brew` for CLI tools instead of `mise`. A default `Brewfile` is shipped at `/usr/share/ublue-os/Brewfile` (install with `brew bundle --file=/usr/share/ublue-os/Brewfile`).
 - **GUI apps** (Flatpak, from Flathub): Firefox and a curated set of GNOME utilities.
 - **Graphics**: NVIDIA proprietary akmods with a pinned kernel (see [NVIDIA](#nvidia)).
-- **Updates**: `rpm-ostreed-automatic.timer`, `flatpak-system-update.timer`, and `flatpak-user-update.timer` enabled by default.
+- **Updates**: `bootc-fetch-apply-updates.timer` and `flatpak-user-update.timer` enabled by default.
 
 ## Secure Boot
 
@@ -123,16 +123,19 @@ The default build enables the proprietary NVIDIA stack (`NVIDIA_VARIANT="proprie
 
 ## Building locally
 
-See the [Justfile](./Justfile) and the [original template documentation](#repository-contents) for build recipes. Quick start:
+See the [Justfile](./Justfile) for build recipes. Quick start:
 
 ```bash
 just build
-sudo just build   # rootful, for rebasing locally
+just rechunk    # split into content-based layers (chunkah)
 ```
+
+Published images are rechunked with [Chunkah](https://github.com/coreos/chunkah) strips OSTree sysroot data and turns the result into a **plain bootc image** for smaller delta updates.
 
 ## Repository contents
 
 - [Containerfile](./Containerfile) — image build entrypoint.
+- [tools/chunkah/Dockerfile](./tools/chunkah/Dockerfile) — digest-pinned Chunkah image (bumped by Dependabot).
 - [build_files/](./build_files/) — build scripts (shared + base).
 - [system_files/](./system_files/) — files overlaid onto the image.
 - [disk_config/](./disk_config/) — bootc-image-builder configs for ISO/qcow2/raw.

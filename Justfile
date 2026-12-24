@@ -8,7 +8,8 @@ export image_keywords := env("IMAGE_KEYWORDS")
 export image_logo_url := env("IMAGE_LOGO_URL")
 export default_tag := env("DEFAULT_TAG")
 export bib_image := env("BIB_IMAGE")
-export chunkah_image := "quay.io/coreos/chunkah:latest"
+# Single source of truth for the Chunkah pin (bumped by Dependabot)
+export chunkah_image := `awk '/^FROM / { print $2; exit }' tools/chunkah/Dockerfile`
 
 export PODMAN := "podman"
 export BUILDAH := "buildah"
@@ -53,7 +54,7 @@ fix:
 clean:
     #!/usr/bin/env bash
     set -eoux pipefail
-    rm -rf _build* output sbom_out
+    rm -rf _build* output sbom_out chunkah-manifest.json
     rm -f previous.manifest.json changelog.md output.env /tmp/*-tags.json
 
 # Sudo Clean Repo
@@ -111,62 +112,53 @@ build $target_image=image_name $tag=default_tag:
 
     podman build "${PODMAN_BUILD_ARGS[@]}" .
 
-# Split the image into layers for smaller updates (chunkah)
+# Split the image into content-based layers for smaller updates (chunkah)
+[group('Image')]
 rechunk $target_image=image_name $tag=default_tag:
     #!/usr/bin/env bash
 
-    set -xeuo pipefail
+    set -euo pipefail
 
-    # This makes a full copy of the image; may exhaust disk on CI runners
-    # unless the base image also uses chunkah.
+    # Chunkah post-processes the already-built local image. Keep scratch in
+    # $RUNNER_TEMP when set: on GitHub runners /tmp is too small for large images.
     CHUNKAH_CONFIG_FILE="$(mktemp)"
-
-    # Build in ./ (not /tmp) to avoid /tmp space limits
-    CHUNKAH_OUTPUT_DIR="$(mktemp -d ./"${target_image}"_chunkah_XXXXXX)"
+    CHUNKAH_OUTPUT_DIR="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/chunkah.XXXXXX")"
+    CHUNKAH_MANIFEST_FILE="${PWD}/chunkah-manifest.json"
+    : > "${CHUNKAH_MANIFEST_FILE}"
 
     trap 'rm -f "${CHUNKAH_CONFIG_FILE}"; rm -rf "${CHUNKAH_OUTPUT_DIR}"' EXIT
     podman inspect "${target_image}:${tag}" > "${CHUNKAH_CONFIG_FILE}"
 
     podman run --rm \
+      --pull=missing \
       --mount=type=image,src="${target_image}:${tag}",target=/chunkah \
       -v "${CHUNKAH_CONFIG_FILE}:/chunkah-config.json:ro,Z" \
       -v "${CHUNKAH_OUTPUT_DIR}:/run/out:Z" \
+      -v "${CHUNKAH_MANIFEST_FILE}:/chunkah-manifest.json:Z" \
       "{{ chunkah_image }}" \
       build \
       --verbose \
-      --compressed \
-      --max-layers 128 \
+      --max-layers 256 \
       --prune /sysroot/ \
+      --prune /run/ \
       --label ostree.commit- --label ostree.final-diffid- \
       --config /chunkah-config.json \
+      --write-manifest-to /chunkah-manifest.json \
       --output oci:/run/out/chunked
 
     CHUNKED_IMAGE="$(podman pull "oci:${CHUNKAH_OUTPUT_DIR}/chunked")"
     podman tag "${CHUNKED_IMAGE}" "${target_image}:${tag}"
 
-# Split the image into layers for smaller updates (rpm-ostree)
-ostree-rechunk $target_image=image_name $tag=default_tag:
-    #!/usr/bin/env bash
-
-    set -xeuo pipefail
-
-    # Use the already-built local image to avoid pulling from a remote registry
-    RPM_OSTREE_CHUNKER_IMAGE="localhost/${target_image}:${tag}"
-
-    GRAPHROOT="$(podman info --format '{{ '{{.Store.GraphRoot}}' }}')"
-
-    podman run --rm --pull=never --privileged \
-      --mount=type=image,src="${target_image}:${tag}",target=/rpm-ostree \
-      --mount=type=bind,src=${GRAPHROOT},target=/run/host-container-storage,rw \
-      --mount=type=tmpfs,target=/run/rpm-ostree-storage \
-      --entrypoint /usr/bin/rpm-ostree \
-      "${RPM_OSTREE_CHUNKER_IMAGE}" \
-      compose build-chunked-oci \
-      --max-layers 127 \
-      --format-version=2 \
-      --bootc \
-      --rootfs /rpm-ostree \
-      --output "containers-storage:[overlay@/run/host-container-storage+/run/rpm-ostree-storage]localhost/${target_image}:${tag}"
+    # Verify the chunked image is still a valid, bootable OCI image
+    podman run --rm "${target_image}:${tag}" \
+      bootc container lint --fatal-warnings --no-truncate --skip nonempty-boot
+    podman run --rm "${target_image}:${tag}" test ! -e /sysroot/ostree
+    LAYERS="$(podman image inspect "${target_image}:${tag}" | jq -r '.[0].RootFS.Layers | length')"
+    if (( LAYERS < 1 || LAYERS > 256 )); then
+        echo "Chunked image has ${LAYERS} layers (expected 1..256)" >&2
+        exit 1
+    fi
+    podman image inspect "${target_image}:${tag}" | jq -e '.[0].Config.Labels["containers.bootc"] == "1"' > /dev/null
 
 # Generate Default Tag
 [group('Utility')]

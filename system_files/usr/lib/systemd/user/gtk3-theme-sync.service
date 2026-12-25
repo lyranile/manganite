@@ -1,0 +1,16 @@
+[Unit]
+Description=Keep the GTK3 theme in step with the light/dark style
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionUser=!@system
+ConditionEnvironment=!XDG_SESSION_CLASS=greeter
+ConditionPathExists=/usr/share/themes/adw-gtk3-dark
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/gtk3-theme-sync
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

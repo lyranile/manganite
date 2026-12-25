@@ -48,7 +48,7 @@ accel_profile = "flat"
 "Mod" = "spawn noctalia msg panel-toggle launcher"
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Shift+Q" = "session-quit"
-"Mod+Escape" = { action = "spawn plasma-systemmonitor", repeat = false }
+"Mod+Escape" = { action = "spawn gnome-system-monitor", repeat = false }
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
 # Media, volume and brightness keys from any input device, routed through the
@@ -96,9 +96,9 @@ accel_profile = "flat"
 
 # Window state and layout
 "Mod+Shift+T" = { action = "window-focus-switch-floating", repeat = false }
-"Mod+P" = { action = "spawn kfind", repeat = false }
+"Mod+P" = { action = "spawn nautilus", repeat = false }
 "Mod+Shift+P" = "workspace-set-layout toggle master scrolling"
-"Mod+E" = { action = "spawn dolphin", repeat = false }
+"Mod+E" = { action = "spawn nautilus", repeat = false }
 "Mod+Shift+E" = "window-set-primary-extent 1.0"
 "Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
 "Mod+F" = { action = "window-toggle-fullscreen", repeat = false }

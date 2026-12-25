@@ -21,7 +21,7 @@ match.app_id = "^dev.noctalia.UmbrielSharePicker$"
 default_floating = true
 
 [[window_rule]]
-match.app_id = "^org.kde.plasma-systemmonitor$"
+match.app_id = "^org.gnome.SystemMonitor$"
 default_floating = true
 
 [[window_rule]]

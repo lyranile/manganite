@@ -16,6 +16,8 @@ IMPORTANT_PACKAGES=(
 	umbriel-nightly
 	xdg-desktop-portal-umbriel-nightly
 	ghostty
+	gnome-system-monitor
+	nautilus
 	zsh
 )
 
@@ -32,10 +34,13 @@ test -f /etc/greetd/config.toml
 test -f /var/lib/noctalia-greeter/greeter.toml
 test -f /etc/skel/.profile
 test -f /etc/skel/.zshrc
-test -f /etc/flatpak/installations.d/manganite.conf
+test -x /usr/libexec/gtk3-theme-sync
+test "$(gsettings get org.gnome.desktop.interface gtk-theme)" = "'adw-gtk3'"
+test "$(gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark'"
+test -f /etc/flatpak/installations.d/builtin.conf
 test -f /usr/share/flatpak/remotes.d/flathub.flatpakrepo
-test -d /usr/share/flatpak/installations/manganite/app/org.mozilla.firefox
-baked_apps="$(flatpak list --installation=manganite --app --columns=application)"
+test -d /usr/share/flatpak/installations/builtin/app/org.mozilla.firefox
+baked_apps="$(flatpak list --installation=builtin --app --columns=application)"
 grep -qx org.mozilla.firefox <<<"${baked_apps}"
 grep -qx io.github.kolunmi.Bazaar <<<"${baked_apps}"
 if systemctl is-enabled flatpak-preinstall.service >/dev/null 2>&1; then

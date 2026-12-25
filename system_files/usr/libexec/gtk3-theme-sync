@@ -1,0 +1,37 @@
+#!/usr/bin/bash
+# GTK3 apps ignore color-scheme and only read gtk-theme, so flip between
+# adw-gtk3 and adw-gtk3-dark with the light/dark scheme. A theme the user
+# picked by hand (anything else) is left alone.
+
+set -euo pipefail
+
+SCHEMA=org.gnome.desktop.interface
+
+sync_theme() {
+	local scheme theme want
+	scheme="$(gsettings get "$SCHEMA" color-scheme)"
+	theme="$(gsettings get "$SCHEMA" gtk-theme)"
+
+	case "$theme" in
+	"'adw-gtk3'" | "'adw-gtk3-dark'") ;;
+	*) return 0 ;;
+	esac
+
+	if [[ "$scheme" == "'prefer-dark'" ]]; then
+		want=adw-gtk3-dark
+	else
+		want=adw-gtk3
+	fi
+
+	if [[ "$theme" != "'$want'" ]]; then
+		gsettings set "$SCHEMA" gtk-theme "$want"
+	fi
+}
+
+exec {monitor}< <(gsettings monitor "$SCHEMA" color-scheme)
+sync_theme
+while read -r -u "$monitor" _; do
+	sync_theme
+done
+
+exit 1

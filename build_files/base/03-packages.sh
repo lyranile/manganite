@@ -13,6 +13,7 @@ PACKAGES=(
 	ghostty
 	ghostty-nautilus
 	git
+	gnome-system-monitor
 	greetd
 	i2c-tools
 	luciole

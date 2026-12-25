@@ -8,7 +8,6 @@ export image_keywords := env("IMAGE_KEYWORDS")
 export image_logo_url := env("IMAGE_LOGO_URL")
 export default_tag := env("DEFAULT_TAG")
 export bib_image := env("BIB_IMAGE")
-# Single source of truth for the Chunkah pin (bumped by Dependabot)
 export chunkah_image := `awk '/^FROM / { print $2; exit }' tools/chunkah/Dockerfile`
 
 export PODMAN := "podman"

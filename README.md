@@ -121,7 +121,7 @@ See the [Justfile](./Justfile) and [Repository contents](#repository-contents) f
 
 ```bash
 just build
-just rechunk    # split into content-based layers (chunkah)
+just rechunk
 ```
 
 Published images are rechunked with [Chunkah](https://github.com/coreos/chunkah) strips OSTree sysroot data and turns the result into a **plain bootc image** for smaller delta updates.
@@ -129,7 +129,7 @@ Published images are rechunked with [Chunkah](https://github.com/coreos/chunkah)
 ## Repository contents
 
 - [Containerfile](./Containerfile) — image build entrypoint.
-- [tools/chunkah/Dockerfile](./tools/chunkah/Dockerfile) — digest-pinned Chunkah image (bumped by Dependabot).
+- [tools/chunkah/Dockerfile](./tools/chunkah/Dockerfile) — digest-pinned Chunkah image.
 - [build_files/](./build_files/) — build scripts (shared + base).
 - [system_files/](./system_files/) — files overlaid onto the image.
 - [disk_config/](./disk_config/) — bootc-image-builder configs for ISO/qcow2/raw.

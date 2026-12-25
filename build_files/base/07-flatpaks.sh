@@ -9,10 +9,7 @@ flatpak remote-add --installation="${INSTALLATION}" --if-not-exists flathub http
 
 APPS=(
 	com.github.tchx84.Flatseal
-	dev.zed.Zed
 	io.github.kolunmi.Bazaar
-	net.nokyan.Resources
-	net.waterfox.waterfox
 	org.gnome.baobab
 	org.gnome.Calculator
 	org.gnome.Characters

@@ -5,12 +5,12 @@ echo "::group:: ===$(basename "$0")==="
 set -eoux pipefail
 
 rm -rf /var/lib/dnf /var/lib/rpm-state /var/lib/xkb \
-	/var/lib/power-profiles-daemon /var/lib/greetd /var/roothome/.cache \
-	/var/log/* || true
+	/var/lib/power-profiles-daemon /var/lib/greetd /var/roothome/.cache || true
 
 find /run /tmp /var/tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true
 
 dnf5 clean all || true
+rm -rf /var/log/*
 
 glib-compile-schemas /usr/share/glib-2.0/schemas/ 2>/dev/null || true
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true

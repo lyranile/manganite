@@ -5,7 +5,8 @@ echo "::group:: ===$(basename "$0")==="
 set -eoux pipefail
 
 rm -rf /var/lib/dnf /var/lib/rpm-state /var/lib/xkb \
-	/var/lib/power-profiles-daemon /var/lib/greetd /var/roothome/.cache || true
+	/var/lib/power-profiles-daemon /var/lib/greetd /var/roothome/.cache \
+	/var/log/* || true
 
 find /run /tmp /var/tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true
 

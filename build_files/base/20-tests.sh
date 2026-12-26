@@ -37,6 +37,8 @@ test -f /etc/skel/.bash_profile
 test -f /etc/profile.d/defaults.sh
 test -f /etc/zshrc.d/defaults.zsh
 grep -q "zshrc.d/defaults.zsh" /etc/skel/.zshrc
+test -x /var/home/linuxbrew/.linuxbrew/bin/brew
+test -f /etc/skel/.config/umbriel/config.toml
 test -x /usr/libexec/gtk3-theme-sync
 test "$(gsettings get org.gnome.desktop.interface gtk-theme)" = "'adw-gtk3'"
 test "$(gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark'"

@@ -416,7 +416,7 @@ lint:
         echo "shellcheck could not be found. Please install it."
         exit 1
     fi
-    find . -iname "*.sh" -type f -exec shellcheck "{}" ';'
+    find . -iname "*.sh" -type f -exec shellcheck "{}" +
 
 # Run shfmt on all Bash scripts
 format:

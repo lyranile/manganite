@@ -29,6 +29,4 @@ flatpak install --installation="${INSTALLATION}" -y --noninteractive flathub \
 	org.gtk.Gtk3theme.adw-gtk3//3.22 \
 	org.gtk.Gtk3theme.adw-gtk3-dark//3.22
 
-install -Dm0644 /usr/share/flatpak/overrides/org.mozilla.firefox "/usr/share/flatpak/installations/${INSTALLATION}/overrides/org.mozilla.firefox"
-
 echo "::endgroup::"

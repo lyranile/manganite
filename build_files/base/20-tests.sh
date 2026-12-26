@@ -34,6 +34,10 @@ test -f /etc/greetd/config.toml
 test -f /var/lib/noctalia-greeter/greeter.toml
 test -f /etc/skel/.profile
 test -f /etc/skel/.zshrc
+test -f /etc/skel/.bash_profile
+test -f /etc/profile.d/99-manganite.sh
+test -f /etc/zsh/zshrc.d/manganite.zsh
+grep -q "# manganite-zshrc-d" /etc/zsh/zshrc
 test -x /usr/libexec/gtk3-theme-sync
 test "$(gsettings get org.gnome.desktop.interface gtk-theme)" = "'adw-gtk3'"
 test "$(gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark'"

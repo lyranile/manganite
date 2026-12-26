@@ -40,8 +40,6 @@ fi
 # Additions
 case "${SHELL_NAME}" in
 bash | zsh | fish)
-	# Tool init (zsh init lives in /etc/zshrc.d/defaults.zsh, after
-	# compinit; here zsh would run it pre-compinit under `emulate ksh`)
 	if [ "${SHELL_NAME}" != zsh ]; then
 		if [ "$(command -v starship)" ]; then
 			if [ -z "${STARSHIP_SHELL:-}" ]; then

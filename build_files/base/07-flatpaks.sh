@@ -3,6 +3,7 @@
 echo "::group:: ===$(basename "$0")==="
 
 set -eoux pipefail
+
 INSTALLATION=builtin
 
 flatpak remote-add --installation="${INSTALLATION}" --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

@@ -1,22 +1,4 @@
 # shellcheck shell=bash
-# Manganite shell setup (canonical, system-wide).
-#
-# Sourced by /etc/profile (login shells; zsh login reaches it via
-# /etc/zprofile -> /etc/profile) and by /etc/bashrc (non-login bash).
-# Lives here, not in ~/.profile, so image upgrades update it for all
-# users without touching $HOME. Keep POSIX-sh compatible: shells that
-# source this file include sh, bash and zsh (under `emulate ksh`).
-
-# Load guard: several of the paths above may source this file within a
-# single shell (e.g. /etc/profile then ~/.profile shim); run the
-# additions below only once per shell. Deliberately not exported, so
-# subshells still load it. The env section above the additions is
-# idempotent (PATH guards, :- defaults) and may run twice; the guard
-# variable is only set once the additions have run (see zsh deferral).
-if [ -n "${_MANGANITE_PROFILE_LOADED:-}" ]; then
-	# shellcheck disable=SC2317 # return fails if executed instead of sourced
-	return 0 2>/dev/null || exit 0
-fi
 
 # Path
 case ":${PATH}:" in
@@ -60,63 +42,55 @@ else
 	SHELL_NAME="${SHELL##*/}"
 fi
 
-# Zsh additions (tool init/completions below) need compinit's compdef.
-# When sourced early via /etc/zprofile -> /etc/profile (ksh emulation,
-# before compinit), apply only the env above and defer: the global
-# zshrc stage (/etc/zsh/zshrc.d/manganite.zsh, after compinit)
-# re-sources this file to run the additions in a normal zsh context.
-if [ "${SHELL_NAME}" = zsh ] && ! command -v compdef >/dev/null 2>&1; then
-	# shellcheck disable=SC2317 # return fails if executed instead of sourced
-	return 0 2>/dev/null || exit 0
-fi
-_MANGANITE_PROFILE_LOADED=1
-
 # Additions
 case "${SHELL_NAME}" in
 bash | zsh | fish)
-	# Starship (skip init if a global rc file, e.g. /etc/zsh/zshrc, did it)
-	if [ "$(command -v starship)" ]; then
-		if [ -z "${STARSHIP_SHELL:-}" ]; then
-			eval "$(starship init "${SHELL_NAME}")"
+	# Tool init (zsh init lives in /etc/zshrc.d/defaults.zsh, after
+	# compinit; here zsh would run it pre-compinit under `emulate ksh`)
+	if [ "${SHELL_NAME}" != zsh ]; then
+		if [ "$(command -v starship)" ]; then
+			if [ -z "${STARSHIP_SHELL:-}" ]; then
+				eval "$(starship init "${SHELL_NAME}")"
+			fi
+			eval "$(starship completions "${SHELL_NAME}")"
 		fi
-		eval "$(starship completions "${SHELL_NAME}")"
-	fi
 
-	# Prompt
-	if [ "$(command -v oh-my-posh)" ]; then
-		eval "$(oh-my-posh init "${SHELL_NAME}")"
-	fi
+		# Prompt
+		if [ "$(command -v oh-my-posh)" ]; then
+			eval "$(oh-my-posh init "${SHELL_NAME}")"
+		fi
 
-	# Zoxide
-	if [ "$(command -v zoxide)" ]; then
-		eval "$(zoxide init "${SHELL_NAME}")"
-		alias cd='z'
-	fi
+		# Zoxide
+		if [ "$(command -v zoxide)" ]; then
+			eval "$(zoxide init "${SHELL_NAME}")"
+			alias cd='z'
+		fi
 
-	# Direnv
-	if [ "$(command -v direnv)" ]; then
-		eval "$(direnv hook "${SHELL_NAME}")"
-	fi
+		# Direnv
+		if [ "$(command -v direnv)" ]; then
+			eval "$(direnv hook "${SHELL_NAME}")"
+		fi
 
-	# Fzf
-	if [ "$(command -v fzf)" ] && [ -t 0 ]; then
-		eval "$(fzf --"${SHELL_NAME}")"
-	fi
+		# Fzf
+		if [ "$(command -v fzf)" ] && [ -t 0 ]; then
+			eval "$(fzf --"${SHELL_NAME}")"
+		fi
 
-	# Atuin
-	if [ "$(command -v atuin)" ]; then
-		eval "$(atuin init "${SHELL_NAME}")"
-	fi
+		# Atuin
+		if [ "$(command -v atuin)" ]; then
+			eval "$(atuin init "${SHELL_NAME}")"
+		fi
 
-	# Mise
-	if [ "$(command -v mise)" ]; then
-		eval "$(mise activate "${SHELL_NAME}")"
-	fi
+		# Mise
+		if [ "$(command -v mise)" ]; then
+			eval "$(mise activate "${SHELL_NAME}")"
+		fi
 
-	# UV
-	if [ "$(command -v uv)" ]; then
-		eval "$(uv generate-shell-completion "${SHELL_NAME}")"
-		eval "$(uvx --generate-shell-completion "${SHELL_NAME}")"
+		# UV
+		if [ "$(command -v uv)" ]; then
+			eval "$(uv generate-shell-completion "${SHELL_NAME}")"
+			eval "$(uvx --generate-shell-completion "${SHELL_NAME}")"
+		fi
 	fi
 
 	# SSH

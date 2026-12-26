@@ -1,19 +1,3 @@
-# Manganite global zsh setup (canonical, system-wide).
-#
-# Activation: primarily the ~/.zshrc shim (stock /etc/zsh/zshenv sets
-# NO_GLOBAL_RCS, which skips the global /etc/zsh/zshrc on this base);
-# the snippet appended to /etc/zsh/zshrc at build time
-# (build_files/base/08-shell.sh) covers bases without it. The load
-# guard below prevents double-loading when both paths run. Lives
-# here, not in ~/.zshrc, so image upgrades update it for all users
-# without touching $HOME (past the one-time shim sync).
-
-# Load guard (see /etc/profile.d/99-manganite.sh).
-if [ -n "${_MANGANITE_ZSHRC_LOADED:-}" ]; then
-	return 0 2>/dev/null || exit 0
-fi
-_MANGANITE_ZSHRC_LOADED=1
-
 # Brew
 BREW_PREFIX="${BREW_PREFIX:-/home/linuxbrew/.linuxbrew}"
 
@@ -101,10 +85,48 @@ bindkey '\e[F' end-of-line
 bindkey '^I' menu-complete
 bindkey '\e[Z' reverse-menu-complete
 
-# Shared env/aliases/tool init last (after compinit above, where the
-# old ~/.zshrc sourced ~/.profile). For login shells the env part
-# already ran via /etc/zprofile -> /etc/profile and is idempotent;
-# the additions run here for the first time (see deferral there).
-if [ -f /etc/profile.d/99-manganite.sh ]; then
-	source /etc/profile.d/99-manganite.sh
+# Tool init
+SHELL_NAME=zsh
+if [ "$(command -v starship)" ]; then
+	if [ -z "${STARSHIP_SHELL:-}" ]; then
+		eval "$(starship init "${SHELL_NAME}")"
+	fi
+	eval "$(starship completions "${SHELL_NAME}")"
+fi
+
+# Prompt
+if [ "$(command -v oh-my-posh)" ]; then
+	eval "$(oh-my-posh init "${SHELL_NAME}")"
+fi
+
+# Zoxide
+if [ "$(command -v zoxide)" ]; then
+	eval "$(zoxide init "${SHELL_NAME}")"
+	alias cd='z'
+fi
+
+# Direnv
+if [ "$(command -v direnv)" ]; then
+	eval "$(direnv hook "${SHELL_NAME}")"
+fi
+
+# Fzf
+if [ "$(command -v fzf)" ] && [ -t 0 ]; then
+	eval "$(fzf --"${SHELL_NAME}")"
+fi
+
+# Atuin
+if [ "$(command -v atuin)" ]; then
+	eval "$(atuin init "${SHELL_NAME}")"
+fi
+
+# Mise
+if [ "$(command -v mise)" ]; then
+	eval "$(mise activate "${SHELL_NAME}")"
+fi
+
+# UV
+if [ "$(command -v uv)" ]; then
+	eval "$(uv generate-shell-completion "${SHELL_NAME}")"
+	eval "$(uvx --generate-shell-completion "${SHELL_NAME}")"
 fi

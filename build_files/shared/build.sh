@@ -3,6 +3,7 @@
 set -eoux pipefail
 
 echo "::group:: Copy Files"
+
 dnf config-manager setopt keepcache=1
 rsync -rvKl --chown=0:0 /ctx/system_files/. /
 mkdir -p /var/roothome
@@ -25,7 +26,6 @@ rsync -rvKl --chown=0:0 /ctx/system_files/. /
 /ctx/build_files/base/04-users.sh
 /ctx/build_files/base/05-greeter.sh
 /ctx/build_files/base/07-flatpaks.sh
-/ctx/build_files/base/08-shell.sh
 /ctx/build_files/base/06-cleanup.sh
 /ctx/build_files/base/19-initramfs.sh
 /ctx/build_files/base/20-tests.sh

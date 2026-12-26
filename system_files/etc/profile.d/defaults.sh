@@ -1,5 +1,3 @@
-# shellcheck shell=bash
-
 # Path
 case ":${PATH}:" in
 *":${HOME}/.local/bin:"*) ;;

@@ -107,7 +107,13 @@ build $target_image=image_name $tag=default_tag:
     LABELS+=("--label" "org.opencontainers.image.title={{ image_name }}")
     LABELS+=("--label" "org.opencontainers.image.vendor={{ repo_organization }}")
 
-    PODMAN_BUILD_ARGS=("${LABELS[@]}" --pull=newer --tag "${target_image}:${tag}" --file Containerfile --build-arg "NVIDIA_VARIANT=${NVIDIA_VARIANT:-open}")
+    KERNEL_RELEASE="$(skopeo inspect --retry-times 3 docker://ghcr.io/ublue-os/akmods:main-${BASE_IMAGE_TAG:-45} | jq -r '.Labels["ostree.linux"]')"
+    if [[ -z "${KERNEL_RELEASE}" || "${KERNEL_RELEASE}" == "null" ]]; then
+        echo "Failed to determine kernel release from akmods image" >&2
+        exit 1
+    fi
+
+    PODMAN_BUILD_ARGS=("${LABELS[@]}" --pull=newer --tag "${target_image}:${tag}" --file Containerfile --build-arg "NVIDIA_VARIANT=${NVIDIA_VARIANT:-open}" --build-arg "KERNEL=${KERNEL_RELEASE}")
 
     podman build "${PODMAN_BUILD_ARGS[@]}" .
 
@@ -410,7 +416,7 @@ lint:
         echo "shellcheck could not be found. Please install it."
         exit 1
     fi
-    find . -iname "*.sh" -type f -exec shellcheck "{}" ';'
+    find . -iname "*.sh" -type f -exec shellcheck "{}" +
 
 # Run shfmt on all Bash scripts
 format:

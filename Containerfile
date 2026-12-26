@@ -3,7 +3,8 @@ ARG BASE_IMAGE_NAME="base-main"
 ARG BASE_IMAGE_TAG="45"
 ARG BASE_IMAGE="ghcr.io/ublue-os/${BASE_IMAGE_NAME}:${BASE_IMAGE_TAG}"
 ARG ENABLE_REPOS="terra"
-ARG NVIDIA_VARIANT="open"  # open | none
+ARG NVIDIA_VARIANT="open" # open / none
+ARG KERNEL
 
 FROM ghcr.io/ublue-os/brew:latest AS brew
 
@@ -12,8 +13,8 @@ COPY build_files /build_files
 COPY system_files /system_files
 COPY --from=brew /system_files /system_files
 
-FROM ghcr.io/ublue-os/akmods:main-${BASE_IMAGE_TAG} AS akmods
-FROM ghcr.io/ublue-os/akmods-nvidia-open:main-${BASE_IMAGE_TAG} AS akmods-nvidia
+FROM ghcr.io/ublue-os/akmods:main-${BASE_IMAGE_TAG}-${KERNEL} AS akmods
+FROM ghcr.io/ublue-os/akmods-nvidia-open:main-${BASE_IMAGE_TAG}-${KERNEL} AS akmods-nvidia
 
 FROM ${BASE_IMAGE}
 

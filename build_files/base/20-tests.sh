@@ -12,7 +12,6 @@ IMPORTANT_PACKAGES=(
 	noctalia
 	noctalia-greeter
 	adw-gtk3-theme
-	qt6ct
 	umbriel-nightly
 	xdg-desktop-portal-umbriel-nightly
 	ghostty
@@ -34,6 +33,10 @@ test -f /etc/greetd/config.toml
 test -f /var/lib/noctalia-greeter/greeter.toml
 test -f /etc/skel/.profile
 test -f /etc/skel/.zshrc
+test -f /etc/skel/.bash_profile
+test -f /etc/profile.d/defaults.sh
+test -f /etc/zshrc.d/defaults.zsh
+grep -q "zshrc.d/defaults.zsh" /etc/skel/.zshrc
 test -x /usr/libexec/gtk3-theme-sync
 test "$(gsettings get org.gnome.desktop.interface gtk-theme)" = "'adw-gtk3'"
 test "$(gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark'"

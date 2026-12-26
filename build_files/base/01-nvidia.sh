@@ -24,6 +24,12 @@ if [ "${NVIDIA_VARIANT:-open}" != "none" ]; then
 		"/tmp/kernel-rpms/kernel-modules-extra-${KERNEL_VERSION}.rpm"
 	)
 
+	NVIDIA_KERNEL_VERSION="$(grep '^KERNEL_VERSION=' /tmp/akmods-nv-rpms/kmods/nvidia-vars | cut -d= -f2)"
+	if [ "${KERNEL_VERSION}" != "${NVIDIA_KERNEL_VERSION}" ]; then
+		echo "Kernel skew: akmods=${KERNEL_VERSION} nvidia=${NVIDIA_KERNEL_VERSION}" >&2
+		exit 1
+	fi
+
 	cd /usr/lib/kernel/install.d
 	mv 05-rpmostree.install 05-rpmostree.install.bak
 	mv 50-dracut.install 50-dracut.install.bak

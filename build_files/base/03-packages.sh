@@ -29,7 +29,6 @@ PACKAGES=(
 	plymouth
 	podman
 	polkit
-	qt6ct
 	sushi
 	starship
 	umbriel-nightly

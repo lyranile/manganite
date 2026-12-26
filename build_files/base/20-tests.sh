@@ -12,7 +12,6 @@ IMPORTANT_PACKAGES=(
 	noctalia
 	noctalia-greeter
 	adw-gtk3-theme
-	qt6ct
 	umbriel-nightly
 	xdg-desktop-portal-umbriel-nightly
 	ghostty

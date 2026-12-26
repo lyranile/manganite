@@ -107,7 +107,7 @@ build $target_image=image_name $tag=default_tag:
     LABELS+=("--label" "org.opencontainers.image.title={{ image_name }}")
     LABELS+=("--label" "org.opencontainers.image.vendor={{ repo_organization }}")
 
-    KERNEL_RELEASE="$(skopeo inspect --retry-times 3 docker://ghcr.io/ublue-os/akmods:main-${BASE_IMAGE_TAG:-45}" | jq -r '.Labels["ostree.linux"]')"
+    KERNEL_RELEASE="$(skopeo inspect --retry-times 3 docker://ghcr.io/ublue-os/akmods:main-${BASE_IMAGE_TAG:-45} | jq -r '.Labels["ostree.linux"]')"
     if [[ -z "${KERNEL_RELEASE}" || "${KERNEL_RELEASE}" == "null" ]]; then
         echo "Failed to determine kernel release from akmods image" >&2
         exit 1

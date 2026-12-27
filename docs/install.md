@@ -8,23 +8,23 @@ UEFI, 64-bit.
 
 - **CPU**
 
-  64-bit x86_64, dual-core minimum — quad-core recommended
+  64-bit x86_64, dual-core minimum - quad-core recommended
 
 - **RAM**
 
-  4 GB minimum — 8 GB recommended
+  4 GB minimum - 8 GB recommended
 
 - **Storage**
 
-  32 GB SSD minimum — 64 GB+ recommended
+  32 GB SSD minimum - 64 GB+ recommended
 
 - **Graphics**
 
-  Intel/AMD Wayland GPU minimum — NVIDIA RTX 20 / GTX 16-series or newer (open variant) recommended
+  Intel/AMD Wayland GPU minimum - NVIDIA RTX 20 / GTX 16-series or newer (open variant) recommended
 
 - **Boot**
 
-  UEFI minimum — UEFI + Secure Boot recommended
+  UEFI minimum - UEFI + Secure Boot recommended
 
 ## ISO
 
@@ -38,7 +38,7 @@ UEFI, 64-bit.
 
 3. Boot from the USB drive, install as Fedora Atomic, and reboot.
 
-First boot: Homebrew + bundled Flatpaks install in background — allow a few minutes (network).
+First boot: Homebrew + bundled Flatpaks install in background - allow a few minutes (network).
 
 ## Secure Boot
 
@@ -64,25 +64,25 @@ If that key file is not present, download the public key from the [akmods reposi
 
 Pick `manganite-nvidia-open` on NVIDIA systems, `manganite` otherwise.
 
-Open NVIDIA stack by default (`NVIDIA_VARIANT="open"`), kernel pinned to the akmod build — don't upgrade the kernel independently.
+Open NVIDIA stack by default (`NVIDIA_VARIANT="open"`), kernel pinned to the akmod build - don't upgrade the kernel independently.
 
-Plain image: `NVIDIA_VARIANT="none" just build` — see [Build](build.md#building-locally).
+Plain image: `NVIDIA_VARIANT="none" just build` - see [Build](build.md#building-locally).
 
 ## Backups
 
-The system image is reproducible — your home data is not.
+The system image is reproducible - your home data is not.
 
 Set up backups before reconfiguring:
 
-- **rclone** (Homebrew, from the bundled Brewfile) — sync to cloud/remotes
+- **rclone** (Homebrew, from the bundled Brewfile) - sync to cloud/remotes
 
-- **Your backup tool of choice** — `$HOME` is preserved across rebases and updates, but it is not part of the image
+- **Your backup tool of choice** - `$HOME` is preserved across rebases and updates, but it is not part of the image
 
 Test a restore before you need it.
 
 ## Rebase
 
-On Fedora Atomic / Universal Blue? Switch in place — `$HOME` preserved.
+On Fedora Atomic / Universal Blue? Switch in place - `$HOME` preserved.
 
 **AMD/Intel**
 

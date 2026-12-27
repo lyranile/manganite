@@ -10,9 +10,9 @@
 [![Lint](https://github.com/lyranile/manganite/actions/workflows/lint.yml/badge.svg)](https://github.com/lyranile/manganite/actions/workflows/lint.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Manganite** is a minimal, cloud-native desktop operating system built on the [Universal Blue](https://universal-blue.org/) `base-main` image. It layers the [Umbriel](https://noctalia.dev/umbriel) Wayland compositor (nightly, from Terra) and the [Noctalia](https://noctalia.dev/) shell on top of a desktop-free Fedora base, giving you a tiling, keyboard-driven desktop with near-zero maintenance.
+A minimal, cloud-native desktop operating system built on the [Universal Blue](https://universal-blue.org/) `base-main` image. It layers the [Umbriel](https://noctalia.dev/umbriel) Wayland compositor (nightly, from Terra) and the [Noctalia](https://noctalia.dev/) shell on top of a desktop-free Fedora base, giving you a tiling, keyboard-driven desktop with near-zero maintenance.
 
-🌐 **Packages:**
+**Packages:**
 
 - AMD/Intel: [`ghcr.io/lyranile/manganite:latest`](https://github.com/lyranile/manganite/pkgs/container/manganite)
 - Nvidia: [`ghcr.io/lyranile/manganite-nvidia-open:latest`](https://github.com/lyranile/manganite/pkgs/container/manganite-nvidia-open)
@@ -30,9 +30,9 @@ Manganite's mission is to provide a small, reliable, and hackable desktop operat
 
 ### Installation
 
-Download: [AMD/Intel — ISO](https://github.com/lyranile/manganite/releases/latest/download/manganite-stable-latest-x86_64.iso) · [Nvidia — ISO](https://github.com/lyranile/manganite/releases/latest/download/manganite-nvidia-open-stable-latest-x86_64.iso) · [VM — QCOW2](https://github.com/lyranile/manganite/releases/latest/download/manganite-stable-latest-x86_64.qcow2)
+Download: [AMD/Intel - ISO](https://github.com/lyranile/manganite/releases/latest/download/manganite-stable-latest-x86_64.iso) · [Nvidia - ISO](https://github.com/lyranile/manganite/releases/latest/download/manganite-nvidia-open-stable-latest-x86_64.iso) · [VM - QCOW2](https://github.com/lyranile/manganite/releases/latest/download/manganite-stable-latest-x86_64.qcow2)
 
-Boot the ISO and install as Fedora Atomic — it switches to the signed Manganite image in place. Full steps, Secure Boot enrollment, and requirements: [documentation](./docs/index.md).
+Boot the ISO and install as Fedora Atomic - it switches to the signed Manganite image in place. Full steps, Secure Boot enrollment, and requirements: [documentation](./docs/index.md).
 
 ### Rebase
 
@@ -78,7 +78,7 @@ sudo systemctl reboot
 
 ### Switch back
 
-You can leave Manganite the same way you arrived — just switch to any other `bootc` image:
+You can leave Manganite the same way you arrived - just switch to any other `bootc` image:
 
 ```bash
 sudo bootc switch ghcr.io/ublue-os/bluefin:stable
@@ -128,18 +128,18 @@ Published images are rechunked with [Chunkah](https://github.com/coreos/chunkah)
 
 ## Repository contents
 
-- [Containerfile](./Containerfile) — image build entrypoint.
-- [tools/chunkah/Dockerfile](./tools/chunkah/Dockerfile) — digest-pinned Chunkah image.
-- [build_files/](./build_files/) — build scripts (shared + base).
-- [system_files/](./system_files/) — files overlaid onto the image.
-- [disk_config/](./disk_config/) — bootc-image-builder configs for ISO/qcow2/raw.
-- [Justfile](./Justfile) — local build/run recipes.
+- [Containerfile](./Containerfile) - image build entrypoint.
+- [tools/chunkah/Dockerfile](./tools/chunkah/Dockerfile) - digest-pinned Chunkah image.
+- [build_files/](./build_files/) - build scripts (shared + base).
+- [system_files/](./system_files/) - files overlaid onto the image.
+- [disk_config/](./disk_config/) - bootc-image-builder configs for ISO/qcow2/raw.
+- [Justfile](./Justfile) - local build/run recipes.
 
 ## Communications
 
-- **💬 Discussions** — [GitHub Discussions](https://github.com/lyranile/manganite/discussions)
-- **📖 Documentation** — [docs](./docs/index.md)
-- **🔧 Contributing Guide** — [Contributing](#contributing)
+- **💬 Discussions** - [GitHub Discussions](https://github.com/lyranile/manganite/discussions)
+- **📖 Documentation** - [docs](./docs/index.md)
+- **🔧 Contributing Guide** - [Contributing](#contributing)
 
 ## Community
 
@@ -158,17 +158,17 @@ Contributions are welcome. Please open an issue or pull request on GitHub. This 
 
 ## License
 
-This project is licensed under the Apache License 2.0 — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
 
 ### Components
 
 Manganite builds upon several open source projects:
 
-- **Fedora Linux** — base operating system foundation
-- **Universal Blue** — cloud-native desktop infrastructure (`base-main`)
-- **Umbriel** — Wayland compositor
-- **Noctalia** — desktop shell
-- **Various CNCF / Flatpak projects** — cloud-native tooling and applications
+- **Fedora Linux** - base operating system foundation
+- **Universal Blue** - cloud-native desktop infrastructure (`base-main`)
+- **Umbriel** - Wayland compositor
+- **Noctalia** - desktop shell
+- **Various CNCF / Flatpak projects** - cloud-native tooling and applications
 
 All incorporated components maintain their respective licenses and attributions.
 

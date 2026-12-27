@@ -2,7 +2,7 @@
 
 System defaults live in `/etc/xdg/umbriel/*.toml` and update with the image.
 
-Your copy in `~/.config/umbriel/config.toml` (seeded) includes them, overrides per-key — edit there.
+Your copy in `~/.config/umbriel/config.toml` (seeded) includes them, overrides per-key - edit there.
 
 ![Settings](assets/settings.png)
 
@@ -10,7 +10,7 @@ Your copy in `~/.config/umbriel/config.toml` (seeded) includes them, overrides p
 
 Homebrew (via `ublue-os/brew`) is unpacked on first boot; use `brew` for CLI tools instead of `mise`.
 
-A default `Brewfile` is shipped at `/usr/share/ublue-os/Brewfile` — install or update it with:
+A default `Brewfile` is shipped at `/usr/share/ublue-os/Brewfile` - install or update it with:
 
 ```sh
 brew bundle --file=/usr/share/ublue-os/Brewfile

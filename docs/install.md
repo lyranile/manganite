@@ -16,15 +16,22 @@ ISO installs Fedora, then switches to signed Manganite (`%post` bootc switch).
 
 ## ISO
 
-1. [Download the ISO](index.md#download)
+1. [Download the ISO parts](index.md#download) - all `.part-*` files of one image, into one folder
 
-2. Write it to a USB drive:
+2. Verify and reassemble:
 
    ```sh
-   sudo dd if=manganite-stable-x86_64.iso of=/dev/sdX bs=4M status=progress
+   sha256sum -c manganite-x86_64.iso.zst.sha256
+   cat manganite-x86_64.iso.zst.part-* | zstd -d -o manganite-x86_64.iso
    ```
 
-3. Boot from the USB drive, install as Fedora Atomic, and reboot.
+3. Write it to a USB drive:
+
+   ```sh
+   sudo dd if=manganite-x86_64.iso of=/dev/sdX bs=4M status=progress
+   ```
+
+4. Boot from the USB drive, install as Fedora Atomic, and reboot.
 
 First boot: Homebrew + bundled Flatpaks install in background - allow a few minutes (network).
 
@@ -58,13 +65,13 @@ Plain image: `NVIDIA_VARIANT="none" just build` - see [Build](build.md#building-
 
 ## Backups
 
-The system image is reproducible - your home data is not.
+The system image is reproducible - your home data is not. `$HOME` is preserved across rebases and updates, but it is not part of the image.
 
 Set up backups before reconfiguring:
 
-- **rclone** (Homebrew, from the bundled Brewfile) - sync to cloud/remotes
-
-- **Your backup tool of choice** - `$HOME` is preserved across rebases and updates, but it is not part of the image
+- **Pika Backup** - Encrypted backups 
+- **Deja Dup** - Simple Backups
+- **Rclone** - Backup with sync
 
 Test a restore before you need it.
 
@@ -99,6 +106,6 @@ sudo systemctl reboot
 
 After rebooting, confirm the running image with `sudo bootc status`.
 
-Pin an exact release instead of the rolling tag: `bootc switch ghcr.io/lyranile/manganite:stable-20261227`.
+Pin the last stable release instead of the rolling tag: `bootc switch ghcr.io/lyranile/manganite:stable` (or an exact version tag such as `:v0.1.0`).
 
 Changed your mind? See [Update](update.md#rollback).

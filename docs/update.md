@@ -1,6 +1,6 @@
 # Update
 
-Daily image builds; stable releases published with ISO/QCOW2.
+Every push to `main` builds a dev prerelease and moves `:latest`; a `release:` commit cuts a stable release and moves `:stable`. ISO/QCOW2 parts ship with every release - see [Build](build.md#disk-images).
 
 Bootc stages updates - they apply on reboot. Previous deployment stays bootable.
 

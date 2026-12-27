@@ -8,19 +8,18 @@ A minimal, cloud-native desktop operating system built on the [Universal Blue](h
 
 Pick your hardware, then download the matching image:
 
-- [AMD / Intel - ISO](https://github.com/lyranile/manganite/releases/latest/download/manganite-stable-x86_64.iso) - Bare-metal install (recommended)
-- [NVIDIA - ISO](https://github.com/lyranile/manganite/releases/latest/download/manganite-nvidia-open-stable-x86_64.iso) - Systems with an NVIDIA GPU
-- [VM - QCOW2](https://github.com/lyranile/manganite/releases/latest/download/manganite-stable-x86_64.qcow2) - Virtual machines
+- [AMD / Intel - ISO (part 1)](https://github.com/lyranile/manganite/releases/latest/download/manganite-x86_64.iso.zst.part-00) - Bare-metal install (recommended)
+- [NVIDIA - ISO (part 1)](https://github.com/lyranile/manganite/releases/latest/download/manganite-nvidia-open-x86_64.iso.zst.part-00) - Systems with an NVIDIA GPU
+- [VM - QCOW2 (part 1)](https://github.com/lyranile/manganite/releases/latest/download/manganite-x86_64.qcow2.zst.part-00) - Virtual machines
 
-Verify your download - checksums ship with every release:
+Disk images exceed GitHub's 2 GiB per-asset limit, so each ships zstd-compressed and split into parts (`.part-00`, `.part-01`, ... on the [latest release](https://github.com/lyranile/manganite/releases/latest)). Download **all** parts of one image into a single folder, verify, then reassemble:
 
 ```sh
-sha256sum -c SHA256SUMS
+sha256sum -c manganite-x86_64.iso.zst.sha256
+cat manganite-x86_64.iso.zst.part-* | zstd -d -o manganite-x86_64.iso
 ```
 
-Disk images are uploaded to each stable release as it is published.
-
-Until the first stable release is cut, trigger the `build-disk.yml` workflow instead - see [Build](build.md#disk-images).
+Every push to `main` automatically publishes a dev prerelease (`:latest`); a commit with a `release:` subject cuts a stable release - that is what the links above serve (`releases/latest`), what `:stable` points at, and where the checksums live. See [Build](build.md#disk-images) for how releases are cut.
 
 ## Projects
 

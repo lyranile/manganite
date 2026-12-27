@@ -26,7 +26,6 @@ trim = true
 
 [git]
 conventional_commits = true
-# Keep unconventional commits too (this repo doesn't enforce Conventional Commits).
 filter_unconventional = false
 split_commits = false
 commit_parsers = [
@@ -40,9 +39,10 @@ commit_parsers = [
   { message = "^chore|^build", group = "Miscellaneous" },
   { message = "^test", group = "Testing" },
   { message = "^revert", group = "Reverts" },
+  { message = "^release", group = "Releases" },
   { message = "^Merge", skip = true },
   { message = ".*", group = "Other Changes" },
 ]
 filter_commits = false
-tag_pattern = "stable-[0-9].*"
+tag_pattern = "[0-9]+\\.[0-9]+\\.[0-9]+$"
 sort_commits = "newest"

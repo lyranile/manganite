@@ -175,24 +175,22 @@ generate-default-tag $tag=default_tag:
 
 # Generate Tags
 [group('Utility')]
-generate-build-tags $target_image=image_name $tag=default_tag:
+generate-build-tags $target_image=image_name $tag=default_tag $channel="dev":
     #!/usr/bin/env bash
     set -eoux pipefail
 
     DATE=$(date +%Y%m%d)
-    BUILD_TAGS=()
+    BUILD_TAGS=("${tag}" "latest")
     if [[ -z "$(git status -s)" ]]; then
         GIT_SHA=$(git rev-parse --short HEAD)
         BUILD_TAGS+=("${tag}-${GIT_SHA}")
         BUILD_TAGS+=("${tag}-${DATE}-${GIT_SHA}")
-        BUILD_TAGS+=("${DATE}-${GIT_SHA}")
     fi
 
-    BUILD_TAGS+=("${DATE}")
-    BUILD_TAGS+=("${tag}")
-    BUILD_TAGS+=("${tag}-${DATE}")
-    BUILD_TAGS+=("stable")
-    BUILD_TAGS+=("stable-${DATE}")
+    BUILD_TAGS+=("latest-${DATE}")
+    if [[ "{{ channel }}" == "stable" ]]; then
+        BUILD_TAGS+=("stable" "stable-${DATE}")
+    fi
 
     echo "${BUILD_TAGS[@]}"
 
@@ -435,7 +433,7 @@ format:
 docs:
     mdbook serve
 
-# Generate changelog preview (git-cliff)
+# Generate changelog preview for the next stable version (git-cliff)
 [group('Utility')]
 cliff:
     #!/usr/bin/env bash
@@ -444,7 +442,15 @@ cliff:
         echo "git-cliff could not be found. Please install it."
         exit 1
     fi
-    git-cliff --latest --output CHANGELOG.md
+    PATTERN='[0-9]+\.[0-9]+\.[0-9]+$'
+    LAST_STABLE=$(git tag --merged HEAD --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)
+    NEXT="v$(git-cliff --bump --bumped-version --tag-pattern "${PATTERN}" 2>/dev/null | sed 's/^v//')"
+    echo "Next stable version: ${NEXT} (last stable: ${LAST_STABLE:-none})"
+    if [[ -n "${LAST_STABLE}" ]]; then
+        git-cliff --tag "${NEXT}" "${LAST_STABLE}..HEAD" --output CHANGELOG.md
+    else
+        git-cliff --tag "${NEXT}" --output CHANGELOG.md
+    fi
     echo "Changelog written to CHANGELOG.md"
 
 # Run Container

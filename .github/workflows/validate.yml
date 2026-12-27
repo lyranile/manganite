@@ -1,0 +1,137 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+    paths:
+      - "Justfile"
+      - "**/*.just"
+      - ".github/renovate.json5"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Changed files
+    runs-on: ubuntu-latest
+    outputs:
+      just: ${{ steps.changes.outputs.just }}
+      renovate: ${{ steps.changes.outputs.renovate }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Detect changed files
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          just=false
+          renovate=false
+
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            range="${BASE_SHA}..${HEAD_SHA}"
+          elif [[ ! "${BEFORE_SHA}" =~ ^0+$ ]] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            range="${BEFORE_SHA}..HEAD"
+          elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            range="HEAD~1..HEAD"
+          else
+            range=""
+          fi
+
+          if [[ -z "${range}" ]]; then
+            just=true
+            renovate=true
+          else
+            changed=$(git diff --name-only "${range}")
+            if grep -qx 'Justfile' <<< "${changed}" || grep -qE '(^|/)[^/]*\.just$' <<< "${changed}"; then
+              just=true
+            fi
+            if grep -qx '.github/renovate.json5' <<< "${changed}"; then
+              renovate=true
+            fi
+          fi
+
+          echo "just=${just}" >> "$GITHUB_OUTPUT"
+          echo "renovate=${renovate}" >> "$GITHUB_OUTPUT"
+
+  just:
+    name: Justfiles
+    if: needs.changes.outputs.just == 'true'
+    needs: changes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 #v4.0.0
+        with:
+          just-version: "1.59.0"
+
+      - name: Check Just Syntax
+        shell: bash
+        run: |
+          just check
+
+  renovate:
+    name: Renovate Config
+    if: needs.changes.outputs.renovate == 'true'
+    needs: changes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: latest
+
+      - name: Validate Renovate config
+        shell: bash
+        env:
+          RENOVATE_VERSION: latest
+        run: npx --yes --package renovate@${RENOVATE_VERSION} -- renovate-config-validator --strict
+
+  pre-commit:
+    name: Pre-commit
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.x"
+
+      - name: Run pre-commit hooks
+        uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
+        with:
+          extra_args: --config .pre-commit-config.yml

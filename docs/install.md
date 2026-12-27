@@ -32,11 +32,13 @@ Supported by default (Universal Blue kernel key). On first boot the MOK enrollme
 Missed it, or enrolling before install/rebase:
 
 ```sh
+# Automatic
 ujust enroll-secure-boot-key
-# manual equivalent:
+
+# Manual
 sudo mokutil --timeout -1
 sudo mokutil --import /etc/pki/akmods/certs/akmods-ublue.der
-mokutil --list-enrolled   # confirm the "ublue kernel" key is listed
+mokutil --list-enrolled   # Confirm the "ublue kernel" key is listed
 ```
 
 ## Backups
@@ -53,7 +55,9 @@ Test a restore before you need it.
 Already on Fedora Atomic (Silverblue/Kinoite/mkosi images)? Switch in place — user data in `$HOME` is preserved:
 
 ```sh
+# AMD/Intel Variant
 bootc switch --enforce-container-sigpolicy ghcr.io/lyranile/manganite:latest
+
 # NVIDIA variant:
 bootc switch --enforce-container-sigpolicy ghcr.io/lyranile/manganite-nvidia-open:latest
 systemctl reboot

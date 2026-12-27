@@ -2,7 +2,7 @@
 
 Noctalia is the shell — bar, dock, launcher, control center, notifications and session menus. Umbriel is the compositor underneath: it owns workspaces, tiling/scrolling layouts and the keybinds below. Keys follow the traditional desktop model (GNOME/Windows-shaped): tap `Super` for the launcher, `Alt+Tab` to switch windows, `Super+1…9` for workspaces.
 
-![Desktop](assets/screenshots/desktop.png)
+![Shortcuts](assets/shortcuts.png)
 
 ## Keys
 
@@ -29,7 +29,7 @@ Noctalia is the shell — bar, dock, launcher, control center, notifications and
 | `Super+Shift+F1` | Keybind cheatsheet |
 | `Print` / `Shift+Print` | Screenshot region / full screen |
 
-![Launcher](assets/screenshots/launcher.png)
+![Launcher](assets/launcher.png)
 
 ## Panels
 
@@ -47,17 +47,3 @@ Click bar/dock icons to open panels. Drag windows by their title area; `Super+dr
 - **Bazaar** — Flathub app store (preinstalled Flatpaks included)
 - **Warehouse** — Flatpak manager: pin versions, roll back, prune unused runtimes
 - **Homebrew** — CLI tools from `/usr/share/ublue-os/Brewfile`, installed on first boot
-
-## Configuration
-
-System defaults live in `/etc/xdg/umbriel/*.toml` and update with the image. Your copy in `~/.config/umbriel/config.toml` (seeded on install) includes them and overrides per-key — edit there, not in `/etc`.
-
-## First run
-
-```sh
-# defaults already applied; change in ~/.zshrc and ~/.bashrc
-just --list        # system recipes: update, toggle-updates, …
-fastfetch          # system summary
-ujust bios         # reboot into UEFI menu (e.g. Windows boot entry)
-ujust clean-system # prune containers, unused Flatpak runtimes, old deployments
-```

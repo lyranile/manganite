@@ -1,5 +1,10 @@
 # shellcheck shell=bash
 
+if [ "${SHELL_NAME}" = zsh ] && ! command -v compdef >/dev/null 2>&1; then
+	# shellcheck disable=SC2317
+	return 0 2>/dev/null || exit 0
+fi
+
 # Starship
 if [ "$(command -v starship)" ]; then
 	eval "$(starship init "${SHELL_NAME}")"

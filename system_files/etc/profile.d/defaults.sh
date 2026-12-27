@@ -1,24 +1,14 @@
 # shellcheck shell=bash
 
-# Path
-case ":${PATH}:" in
-*":${HOME}/.local/bin:"*) ;;
-*) PATH="${HOME}/.local/bin:${HOME}/bin:${PATH}" ;;
-esac
+case ":${PATH}:" in *":${HOME}/.local/bin:"*) ;; *) PATH="${HOME}/.local/bin:${HOME}/bin:${PATH}" ;; esac
 export PATH
-
-# XDG
-export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}"
 
 # Brew
 BREW_PREFIX="${BREW_PREFIX:-/home/linuxbrew/.linuxbrew}"
 if [ -z "${HOMEBREW_PREFIX:-}" ] && [ -d "${BREW_PREFIX}" ] && [ -x "${BREW_PREFIX}/bin/brew" ]; then
 	eval "$("${BREW_PREFIX}/bin/brew" shellenv | grep -v '^export PATH=')" || true
 	export HOMEBREW_PREFIX="${HOMEBREW_PREFIX:-${BREW_PREFIX}}"
-	case ":${PATH}:" in
-	*":${BREW_PREFIX}/bin:"*) ;;
-	*) PATH="${PATH}:${BREW_PREFIX}/bin:${BREW_PREFIX}/sbin" ;;
-	esac
+	case ":${PATH}:" in *":${BREW_PREFIX}/bin:"*) ;; *) PATH="${PATH}:${BREW_PREFIX}/bin:${BREW_PREFIX}/sbin" ;; esac
 fi
 export BREW_PREFIX PATH
 
@@ -29,12 +19,13 @@ if [ "$(command -v micro)" ]; then
 fi
 
 SHELL_NAME="$(basename "$(readlink /proc/$$/exe 2>/dev/null)" 2>/dev/null)"
-if [ "${SHELL_NAME}" = zsh ] && ! command -v compdef >/dev/null 2>&1; then
-	autoload -Uz compinit
-	compinit -i
-fi
+export SHELL_NAME
 
-if [ -f /etc/profile.d/defaults.d/shells.sh ]; then
+case "${SHELL_NAME}" in
+bash | zsh | fish)
 	# shellcheck source=/dev/null
-	. /etc/profile.d/defaults.d/shells.sh
-fi
+	. /etc/profile.d/defaults.d/aliases.sh
+	# shellcheck source=/dev/null
+	. /etc/profile.d/defaults.d/hooks.sh
+	;;
+esac

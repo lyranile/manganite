@@ -88,3 +88,7 @@ bindkey '\e[H' beginning-of-line
 bindkey '\e[F' end-of-line
 bindkey '^I' menu-complete
 bindkey '\e[Z' reverse-menu-complete
+
+if [ -f /etc/profile.d/defaults.sh ]; then
+	source /etc/profile.d/defaults.sh
+fi

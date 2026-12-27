@@ -1,6 +1,12 @@
 # Update
 
-Images rebuild daily; stable releases are cut from them and published with ISO/QCOW2 downloads. Updates are staged by bootc and only take effect on reboot — your previous deployment stays bootable until then.
+Daily image builds; stable releases published with ISO/QCOW2.
+
+Bootc stages updates - they apply on reboot. Previous deployment stays bootable.
+
+Timers on by default: `bootc-fetch-apply-updates`, `flatpak-user-update`.
+
+Update, then reboot:
 
 ```sh
 ujust changelogs   # Preview incoming changes
@@ -10,8 +16,26 @@ systemctl reboot
 
 ## Rollback
 
-Before rebooting, `bootc rollback` cancels the staged update. After rebooting into a bad update, roll back from the boot menu (previous deployment) or:
+Roll back anytime:
+
+```sh
+sudo bootc rollback
+sudo systemctl reboot
+```
+
+Before rebooting, `bootc rollback` cancels the staged update.
+
+Bad update? Boot the previous deployment from the menu, or check first:
 
 ```sh
 ostree admin status # Confirm deployments, then reboot into the older entry
+```
+
+## Switch Back
+
+Switch to any other `bootc` image:
+
+```sh
+sudo bootc switch ghcr.io/ublue-os/bluefin:stable
+sudo systemctl reboot
 ```

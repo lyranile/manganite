@@ -4,7 +4,7 @@ Daily image builds; stable releases published with ISO/QCOW2.
 
 Bootc stages updates - they apply on reboot. Previous deployment stays bootable.
 
-Timers on by default: `bootc-fetch-apply-updates`, `flatpak-user-update` (Flatpaks auto-apply).
+Timers on by default: `bootc-fetch-apply-updates`, `flatpak-user-update`.
 
 Update, then reboot:
 

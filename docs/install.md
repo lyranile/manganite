@@ -2,29 +2,17 @@
 
 ISO installs Fedora, then switches to signed Manganite (`%post` bootc switch).
 
-UEFI, 64-bit.
-
 ## Requirements
 
-- **CPU**
+- **CPU** - 64-bit x86_64, dual-core minimum - quad-core recommended
 
-  64-bit x86_64, dual-core minimum - quad-core recommended
+- **RAM** - 4 GB minimum - 8 GB recommended
 
-- **RAM**
+- **Storage** - 32 GB SSD minimum - 64 GB+ recommended
 
-  4 GB minimum - 8 GB recommended
+- **Graphics** - Intel/AMD Wayland GPU minimum - NVIDIA RTX 20 / GTX 16-series or newer
 
-- **Storage**
-
-  32 GB SSD minimum - 64 GB+ recommended
-
-- **Graphics**
-
-  Intel/AMD Wayland GPU minimum - NVIDIA RTX 20 / GTX 16-series or newer (open variant) recommended
-
-- **Boot**
-
-  UEFI minimum - UEFI + Secure Boot recommended
+- **Boot** - UEFI minimum - UEFI + Secure Boot recommended
 
 ## ISO
 

@@ -38,7 +38,7 @@ Until the first stable release is cut, trigger the `build-disk.yml` workflow ins
 
 ## Base
 
-Immutable Fedora Atomic (bootc) from Universal Blue `base-main` (Fedora 45, desktop-free).
+Immutable Fedora Atomic (bootc) from Universal Blue `base-main` (Fedora, desktop-free).
 
 Two variants are published:
 

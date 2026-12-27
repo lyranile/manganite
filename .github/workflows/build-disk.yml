@@ -5,10 +5,18 @@ on:
     inputs:
       platform:
         required: true
+        default: amd64
         type: choice
         options:
           - amd64
           - arm64
+      release_tag:
+        description: "Existing release tag to upload assets to (optional)"
+        required: false
+        type: string
+        default: ""
+  release:
+    types: [published]
   pull_request:
     branches:
       - main
@@ -35,7 +43,7 @@ jobs:
       matrix:
         disk-type: ["qcow2", "iso", "iso-nvidia-open"]
     permissions:
-      contents: read
+      contents: write
       packages: read
       id-token: write
 
@@ -52,6 +60,16 @@ jobs:
           echo "DISK_TYPE=${DISK_TYPE}" >> ${GITHUB_ENV}
           echo "USER_UID=${USER_UID}" >> ${GITHUB_ENV}
           echo "USER_GID=${USER_GID}" >> ${GITHUB_ENV}
+          REL_TAG="${{ github.event.release.tag_name }}"
+          if [ -z "${REL_TAG}" ]; then
+            REL_TAG="${{ inputs.release_tag }}"
+          fi
+          if [ -n "${REL_TAG}" ]; then
+            echo "IMAGE_TAG=${REL_TAG}" >> ${GITHUB_ENV}
+            echo "RELEASE_TAG=${REL_TAG}" >> ${GITHUB_ENV}
+          else
+            echo "IMAGE_TAG=${DEFAULT_TAG}" >> ${GITHUB_ENV}
+          fi
 
       - name: Install dependencies
         if: inputs.platform == 'arm64'
@@ -80,21 +98,21 @@ jobs:
           case "${IMAGE_TYPE}" in
             iso)
               CONFIG="./disk_config/iso.toml"
-              PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}:${DEFAULT_TAG}"
+              PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
               BIB_TYPE="iso"
               ;;
             iso-nvidia-open)
               CONFIG="./disk_config/iso-nvidia-open.toml"
-              PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}-nvidia-open:${DEFAULT_TAG}"
+              PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}-nvidia-open:${IMAGE_TAG}"
               BIB_TYPE="iso"
               ;;
             *)
               CONFIG="./disk_config/disk.toml"
-              PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}:${DEFAULT_TAG}"
+              PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
               BIB_TYPE="${IMAGE_TYPE}"
               ;;
           esac
-          sudo podman pull "${PUBLISHED_IMAGE}"
+          sudo podman pull "${PUBLISHED_IMAGE}" || sudo podman pull "${PUBLISHED_IMAGE%:*}:latest"
           sudo mkdir -p output rpm-gpg
           sudo podman run --rm -v ./rpm-gpg:/out:Z "${PUBLISHED_IMAGE}" \
             bash -c 'cp -aL /etc/pki/rpm-gpg/. /out/ 2>/dev/null || true; cp -aL /usr/share/pki/rpm-gpg/. /out/ 2>/dev/null || true'
@@ -116,6 +134,12 @@ jobs:
             --use-librepo=True \
             "${PUBLISHED_IMAGE}"
           sudo chown -R "${USER_UID}:${USER_GID}" output
+          ARCH=$([ "${{ inputs.platform }}" = "arm64" ] && echo aarch64 || echo x86_64)
+          case "${{ matrix.disk-type }}" in
+            iso) mv "$(find output -name '*.iso' | head -n1)" "output/manganite-stable-${ARCH}.iso" ;;
+            iso-nvidia-open) mv "$(find output -name '*.iso' | head -n1)" "output/manganite-nvidia-open-stable-${ARCH}.iso" ;;
+            qcow2) mv "$(find output -name '*.qcow2' | head -n1)" "output/manganite-stable-${ARCH}.qcow2" ;;
+          esac
           (cd output && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
           echo "output-directory=$(realpath output)" >> "${GITHUB_OUTPUT}"
 
@@ -129,3 +153,9 @@ jobs:
           retention-days: 7
           compression-level: 0
           overwrite: true
+
+      - name: Upload to GitHub Release
+        if: github.event_name == 'release' || inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${RELEASE_TAG}" output/* --clobber

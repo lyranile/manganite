@@ -191,6 +191,8 @@ generate-build-tags $target_image=image_name $tag=default_tag:
     BUILD_TAGS+=("${DATE}")
     BUILD_TAGS+=("${tag}")
     BUILD_TAGS+=("${tag}-${DATE}")
+    BUILD_TAGS+=("stable")
+    BUILD_TAGS+=("stable-${DATE}")
 
     echo "${BUILD_TAGS[@]}"
 
@@ -427,6 +429,23 @@ format:
         exit 1
     fi
     find . -iname "*.sh" -type f -exec shfmt --write "{}" ';'
+
+# Serve documentation locally
+[group('Docs')]
+docs:
+    mdbook serve
+
+# Generate changelog preview (git-cliff)
+[group('Utility')]
+cliff:
+    #!/usr/bin/env bash
+    set -eoux pipefail
+    if ! command -v git-cliff &> /dev/null; then
+        echo "git-cliff could not be found. Please install it."
+        exit 1
+    fi
+    git-cliff --latest --output CHANGELOG.md
+    echo "Changelog written to CHANGELOG.md"
 
 # Run Container
 [group('Utility')]

@@ -76,6 +76,8 @@ if [ "$(command -v flatpak)" ]; then
 	}
 	flatpak_alias flatseal com.github.tchx84.Flatseal
 	flatpak_alias bazaar io.github.kolunmi.Bazaar
+	flatpak_alias warehouse io.github.flattool.Warehouse
+	flatpak_alias pika org.gnome.PikaBackup
 	flatpak_alias resources net.nokyan.Resources
 	flatpak_alias waterfox net.waterfox.waterfox
 	flatpak_alias baobab org.gnome.baobab

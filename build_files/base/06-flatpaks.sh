@@ -21,6 +21,7 @@ APPS=(
 	org.gnome.Papers
 	org.gnome.Showtime
 	org.gnome.Snapshot
+	org.gnome.TextEditor
 	org.mozilla.firefox
 )
 

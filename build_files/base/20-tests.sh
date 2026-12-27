@@ -31,12 +31,14 @@ echo "All required packages present."
 
 test -f /etc/greetd/config.toml
 test -f /var/lib/noctalia-greeter/greeter.toml
-test -f /etc/skel/.profile
 test -f /etc/skel/.zshrc
-test -f /etc/skel/.bash_profile
 test -f /etc/profile.d/defaults.sh
-test -f /etc/zshrc.d/defaults.zsh
-grep -q "zshrc.d/defaults.zsh" /etc/skel/.zshrc
+test -f /etc/zshrc.d/plugins.zsh
+test -f /etc/profile.d/defaults.d/aliases.sh
+test -f /etc/profile.d/defaults.d/hooks.sh
+grep -q "zshrc.d/plugins.zsh" /etc/skel/.zshrc
+test -f /usr/share/homebrew.tar.zst
+test -f /etc/skel/.config/umbriel/config.toml
 test -x /usr/libexec/gtk3-theme-sync
 test "$(gsettings get org.gnome.desktop.interface gtk-theme)" = "'adw-gtk3'"
 test "$(gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark'"

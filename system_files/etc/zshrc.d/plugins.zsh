@@ -1,3 +1,9 @@
+# Autoload
+if ! command -v compdef >/dev/null 2>&1; then
+	autoload -Uz compinit
+	compinit -i
+fi
+
 # Brew
 BREW_PREFIX="${BREW_PREFIX:-/home/linuxbrew/.linuxbrew}"
 
@@ -65,9 +71,7 @@ if [ "$(command -v dircolors)" ]; then
 	zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 fi
 
-autoload -Uz compinit
 mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompcache"
-compinit
 
 # Keys
 bindkey -e
@@ -85,48 +89,6 @@ bindkey '\e[F' end-of-line
 bindkey '^I' menu-complete
 bindkey '\e[Z' reverse-menu-complete
 
-# Tool init
-SHELL_NAME=zsh
-if [ "$(command -v starship)" ]; then
-	if [ -z "${STARSHIP_SHELL:-}" ]; then
-		eval "$(starship init "${SHELL_NAME}")"
-	fi
-	eval "$(starship completions "${SHELL_NAME}")"
-fi
-
-# Prompt
-if [ "$(command -v oh-my-posh)" ]; then
-	eval "$(oh-my-posh init "${SHELL_NAME}")"
-fi
-
-# Zoxide
-if [ "$(command -v zoxide)" ]; then
-	eval "$(zoxide init "${SHELL_NAME}")"
-	alias cd='z'
-fi
-
-# Direnv
-if [ "$(command -v direnv)" ]; then
-	eval "$(direnv hook "${SHELL_NAME}")"
-fi
-
-# Fzf
-if [ "$(command -v fzf)" ] && [ -t 0 ]; then
-	eval "$(fzf --"${SHELL_NAME}")"
-fi
-
-# Atuin
-if [ "$(command -v atuin)" ]; then
-	eval "$(atuin init "${SHELL_NAME}")"
-fi
-
-# Mise
-if [ "$(command -v mise)" ]; then
-	eval "$(mise activate "${SHELL_NAME}")"
-fi
-
-# UV
-if [ "$(command -v uv)" ]; then
-	eval "$(uv generate-shell-completion "${SHELL_NAME}")"
-	eval "$(uvx --generate-shell-completion "${SHELL_NAME}")"
+if [ -f /etc/profile.d/defaults.sh ]; then
+	source /etc/profile.d/defaults.sh
 fi

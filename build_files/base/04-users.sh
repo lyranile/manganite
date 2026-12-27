@@ -22,7 +22,7 @@ fi
 while IFS=: read -r name _ uid _ _ _ shell; do
 	case "$shell" in
 	/bin/sh | /bin/bash | /usr/bin/sh | /usr/bin/bash)
-		if [ "$uid" -ge 1000 ] || [ "$name" = "root" ]; then
+		if { [ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ]; } || [ "$name" = "root" ]; then
 			usermod -s /usr/bin/zsh "$name"
 		fi
 		;;

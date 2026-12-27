@@ -1,10 +1,10 @@
 # Update
 
-Images rebuild daily; stable releases are cut from them and published with ISO/QCOW2 downloads.
+Daily image builds; stable releases published with ISO/QCOW2.
 
-Updates are staged by bootc and only take effect on reboot — your previous deployment stays bootable until then.
+Bootc stages updates — they apply on reboot. Previous deployment stays bootable.
 
-`bootc-fetch-apply-updates.timer` and `flatpak-user-update.timer` are enabled by default (`rpm-ostreed-automatic.timer` is disabled in the image), so Flatpak updates are applied automatically in the background.
+Timers on by default: `bootc-fetch-apply-updates`, `flatpak-user-update` (Flatpaks auto-apply).
 
 Update, then reboot:
 
@@ -16,7 +16,7 @@ systemctl reboot
 
 ## Rollback
 
-If something goes wrong, roll back to the previous deployment at any time:
+Roll back anytime:
 
 ```sh
 sudo bootc rollback
@@ -25,7 +25,7 @@ sudo systemctl reboot
 
 Before rebooting, `bootc rollback` cancels the staged update.
 
-After rebooting into a bad update, roll back from the boot menu (previous deployment) — or confirm the deployments first:
+Bad update? Boot the previous deployment from the menu, or check first:
 
 ```sh
 ostree admin status # Confirm deployments, then reboot into the older entry
@@ -33,13 +33,9 @@ ostree admin status # Confirm deployments, then reboot into the older entry
 
 ## Switch Back
 
-You can leave Manganite the same way you arrived — just switch to any other `bootc` image:
+Switch to any other `bootc` image:
 
 ```sh
 sudo bootc switch ghcr.io/ublue-os/bluefin:stable
 sudo systemctl reboot
 ```
-
----
-
-**Next:** [Configure →](configure.md)

@@ -1,10 +1,8 @@
 # Usage
 
-Noctalia is the shell — bar, dock, launcher, control center, notifications and session menus — with `noctalia-greeter` on `greetd` at login.
+Noctalia — shell: bar, dock, launcher, panels (`noctalia-greeter` on `greetd`).
 
-Umbriel is the compositor underneath (nightly, from Terra, with `xdg-desktop-portal-umbriel`): it owns workspaces, tiling/scrolling layouts and the keybinds below.
-
-Keys follow the traditional desktop model (GNOME/Windows-shaped): tap `Super` for the launcher, `Alt+Tab` to switch windows, `Super+1…9` for workspaces.
+Umbriel — compositor (nightly, Terra): workspaces, layouts, keybinds below.
 
 ![Shortcuts](assets/shortcuts.png)
 
@@ -76,18 +74,17 @@ Drag windows by their title area; `Super+drag` moves floaters.
 
 ## Apps
 
-GUI apps ship as Flatpaks from Flathub:
-
-- **Firefox** — browser
-
-- **Bazaar** — Flathub app store (preinstalled Flatpaks included)
-
-- **Flatseal** — Flatpak permissions manager
-
-- **GNOME utilities** — Baobab, Calculator, Characters, Clocks, Decibels, Logs, Loupe, Papers, Showtime, Snapshot, and Text Editor
-
-CLI tools ship via **Homebrew** — see [Configure](configure.md#homebrew).
-
----
-
-**Next:** [Update →](update.md)
+- Firefox
+- Bazaar
+- Flatseal
+- Baobab
+- Calculator
+- Characters
+- Clocks
+- Decibels
+- Logs
+- Loupe
+- Papers
+- Showtime
+- Snapshot
+- Text Editor

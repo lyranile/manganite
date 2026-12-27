@@ -2,7 +2,7 @@
 
 System defaults live in `/etc/xdg/umbriel/*.toml` and update with the image.
 
-Your copy in `~/.config/umbriel/config.toml` (seeded on install) includes them and overrides per-key — edit there, not in `/etc`.
+Your copy in `~/.config/umbriel/config.toml` (seeded) includes them, overrides per-key — edit there.
 
 ![Settings](assets/settings.png)
 
@@ -26,9 +26,9 @@ Bundled tools include:
 
 ## Terminal
 
-The terminal stack is Ghostty running Zsh (with Zinit), prompted by Starship, with Micro as the default editor.
+Ghostty + Zsh (Zinit) + Starship. Editor: Micro.
 
-System shell configuration ships in `/etc` so image updates replace it wholesale — personal overrides belong in your home files and survive updates.
+System config in `/etc` (image-updated). Personal overrides in `$HOME` (survive updates).
 
 Where things live:
 
@@ -56,7 +56,3 @@ fastfetch          # system summary
 ujust bios         # reboot into UEFI menu
 ujust clean-system # prune containers, runtimes, deployments
 ```
-
----
-
-**Next:** [Build →](build.md)

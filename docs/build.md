@@ -15,7 +15,7 @@ just build
 just rechunk
 ```
 
-Published images are rechunked with [Chunkah](https://github.com/coreos/chunkah), which strips OSTree sysroot data and turns the result into a **plain bootc image** for smaller delta updates.
+Published images are rechunked (Chunkah) — plain bootc image, smaller deltas.
 
 The default build enables the open NVIDIA stack (`NVIDIA_VARIANT="open"`).
 
@@ -29,13 +29,9 @@ NVIDIA_VARIANT="none" just build
 
 Disk images are built by the [`build-disk.yml`](https://github.com/lyranile/manganite/blob/main/.github/workflows/build-disk.yml) workflow:
 
-- **On release**
+- **On release** — builds ISO/NVIDIA ISO/QCOW2 (amd64), uploads with `SHA256SUMS` to the release.
 
-  Publishing a release (cut by the `generate-release` workflow as `stable-YYYYMMDD`) builds the ISO, NVIDIA ISO, and QCOW2 for amd64 and uploads them, with `SHA256SUMS`, to the release — the downloads listed under [Download](index.md#download).
-
-- **Manually**
-
-  Trigger `build-disk.yml` via `workflow_dispatch`, pick a platform (amd64 or arm64), and download the disk image from the job artifacts (retained for 7 days). To upload straight to an existing release instead, pass its tag as the `release_tag` input.
+- **Manually** — trigger `build-disk.yml`, pick platform; download from job artifacts (7 days), or pass `release_tag` to upload to an existing release.
 
 ## Repository Contents
 
@@ -64,7 +60,3 @@ Disk images are built by the [`build-disk.yml`](https://github.com/lyranile/mang
 - [bootc discussion forums](https://github.com/bootc-dev/bootc/discussions)
 
 Contributions are welcome — see [Contributing](https://github.com/lyranile/manganite#contributing) in the README.
-
----
-
-**Back to:** [Download →](index.md)

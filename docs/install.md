@@ -1,6 +1,6 @@
 # Install
 
-The ISO boots the Fedora installer, then switches the installed system to the signed Manganite image (`%post` bootc switch) — first boot lands directly in the Manganite session.
+ISO installs Fedora, then switches to signed Manganite (`%post` bootc switch).
 
 UEFI, 64-bit.
 
@@ -38,7 +38,7 @@ UEFI, 64-bit.
 
 3. Boot from the USB drive, install as Fedora Atomic, and reboot.
 
-First boot unpacks Homebrew and installs the bundled Flatpaks in the background — give it a few minutes on a network connection before judging app availability.
+First boot: Homebrew + bundled Flatpaks install in background — allow a few minutes (network).
 
 ## Secure Boot
 
@@ -62,13 +62,11 @@ If that key file is not present, download the public key from the [akmods reposi
 
 ## NVIDIA
 
-<img src="assets/nvidia.svg" alt="NVIDIA logo" width="28" style="vertical-align:middle"> Two variants are published: the base image (`manganite`) and the NVIDIA open image (`manganite-nvidia-open`).
+Pick `manganite-nvidia-open` on NVIDIA systems, `manganite` otherwise.
 
-Pick the NVIDIA variant on systems with an NVIDIA GPU.
+Open NVIDIA stack by default (`NVIDIA_VARIANT="open"`), kernel pinned to the akmod build — don't upgrade the kernel independently.
 
-The default build enables the open NVIDIA stack (`NVIDIA_VARIANT="open"`). It layers prebuilt open NVIDIA akmods and pins the kernel to the version the modules were built against, so do not upgrade the kernel independently.
-
-To build a plain (no-NVIDIA) image locally, set `NVIDIA_VARIANT="none"` before building — see [Build](build.md#building-locally).
+Plain image: `NVIDIA_VARIANT="none" just build` — see [Build](build.md#building-locally).
 
 ## Backups
 
@@ -84,17 +82,15 @@ Test a restore before you need it.
 
 ## Rebase
 
-Already on a `bootc`-based system (Bazzite, Bluefin, Aurora, Fedora Atomic, or another Universal Blue image)? Switch in place — user data in `$HOME` is preserved.
+On Fedora Atomic / Universal Blue? Switch in place — `$HOME` preserved.
 
-Two variants are published:
-
-**Base**
+**AMD/Intel**
 
 ```sh
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/lyranile/manganite:latest
 ```
 
-**NVIDIA Open**
+**Nvidia**
 
 ```sh
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/lyranile/manganite-nvidia-open:latest
@@ -118,7 +114,3 @@ After rebooting, confirm the running image with `sudo bootc status`.
 Pin an exact release instead of the rolling tag: `bootc switch ghcr.io/lyranile/manganite:stable-20261227`.
 
 Changed your mind? See [Update](update.md#rollback).
-
----
-
-**Next:** [Usage →](usage.md)

@@ -8,12 +8,14 @@ permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   delete-older-than-90:
+    name: Delete old images
     runs-on: ubuntu-latest
     permissions:
-      packages: write
+      packages: write # Delete old GHCR images
     steps:
       - name: Delete Images Older Than 90 Days
         uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0

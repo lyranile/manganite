@@ -1,0 +1,10 @@
+[book]
+title = "Manganite"
+authors = ["Lyranile"]
+language = "en"
+src = "docs"
+
+[output.html]
+git-repository-url = "https://github.com/lyranile/manganite"
+git-repository-icon = "fab-github"
+edit-url-template = "https://github.com/lyranile/manganite/edit/main/{path}"

@@ -8,6 +8,7 @@ _build*
 changelog.md
 manifest*.json
 output/
+book/
 result*
 sbom_out
 

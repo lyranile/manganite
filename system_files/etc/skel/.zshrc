@@ -1,3 +1,3 @@
-if [ -f /etc/zshrc.d/defaults.zsh ]; then
-	source /etc/zshrc.d/defaults.zsh
+if [ -f /etc/zshrc.d/plugins.zsh ]; then
+	source /etc/zshrc.d/plugins.zsh
 fi

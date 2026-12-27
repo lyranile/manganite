@@ -48,8 +48,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     permissions:
-      pages: write
-      id-token: write
+      pages: write # Deploy the book to GitHub Pages
+      id-token: write # OIDC for deployment
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

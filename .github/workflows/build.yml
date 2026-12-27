@@ -25,6 +25,7 @@ jobs:
   build_push:
     name: Build and push image
     runs-on: ubuntu-26.04
+    environment: build
 
     strategy:
       fail-fast: false
@@ -39,9 +40,9 @@ jobs:
 
     permissions:
       contents: read
-      packages: write
-      id-token: write
-      attestations: write
+      packages: write # Push images to GHCR
+      id-token: write # Signing and attestation via OIDC
+      attestations: write # Build provenance attestation
 
     steps:
       # These stage versions are pinned by https://github.com/renovatebot/renovate

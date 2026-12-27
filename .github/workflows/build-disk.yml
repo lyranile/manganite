@@ -45,9 +45,9 @@ jobs:
       matrix:
         disk-type: ["qcow2", "iso", "iso-nvidia-open"]
     permissions:
-      contents: write
-      packages: read
-      id-token: write
+      contents: write # Upload disk images to the release
+      packages: read # Pull published images from GHCR
+      id-token: write # OIDC for registry actions
 
     steps:
       - name: Prepare environment

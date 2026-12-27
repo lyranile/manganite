@@ -1,9 +1,9 @@
 # Manganite
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lyranile/manganite/main/system_files/usr/share/icons/hicolor/scalable/apps/manganite.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/lyranile/manganite/main/system_files/usr/share/icons/hicolor/scalable/apps/manganite.svg">
-  <img alt="Manganite" src="https://raw.githubusercontent.com/lyranile/manganite/main/system_files/usr/share/icons/hicolor/scalable/apps/manganite.svg" width="128">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/background.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/background.svg">
+  <img alt="Manganite" src="docs/assets/background.svg" width="128">
 </picture>
 
 [![Build](https://github.com/lyranile/manganite/actions/workflows/build.yml/badge.svg)](https://github.com/lyranile/manganite/actions/workflows/build.yml)
@@ -14,8 +14,8 @@
 
 🌐 **Packages:**
 
-- Base: [`ghcr.io/lyranile/manganite:latest`](https://github.com/lyranile/manganite/pkgs/container/manganite)
-- NVIDIA Open: [`ghcr.io/lyranile/manganite-nvidia-open:latest`](https://github.com/lyranile/manganite/pkgs/container/manganite-nvidia-open)
+- AMD/Intel: [`ghcr.io/lyranile/manganite:latest`](https://github.com/lyranile/manganite/pkgs/container/manganite)
+- Nvidia: [`ghcr.io/lyranile/manganite-nvidia-open:latest`](https://github.com/lyranile/manganite/pkgs/container/manganite-nvidia-open)
 
 ## Mission
 
@@ -30,24 +30,24 @@ Manganite's mission is to provide a small, reliable, and hackable desktop operat
 
 ### Installation
 
-The easiest way to try Manganite is to install from a disk image produced by the [`build-disk.yml`](./.github/workflows/build-disk.yml) workflow. Trigger that workflow (or download the artifact from the latest run) to get an installer ISO, then boot it and follow the installer. The installer switches the target system to `ghcr.io/lyranile/manganite:latest` in place.
+Download: [AMD/Intel — ISO](https://github.com/lyranile/manganite/releases/latest/download/manganite-stable-latest-x86_64.iso) · [Nvidia — ISO](https://github.com/lyranile/manganite/releases/latest/download/manganite-nvidia-open-stable-latest-x86_64.iso) · [VM — QCOW2](https://github.com/lyranile/manganite/releases/latest/download/manganite-stable-latest-x86_64.qcow2)
 
-> **Note:** A hosted ISO download link and a project website are not published yet. See [Information needed](#information-needed) below.
+Boot the ISO and install as Fedora Atomic — it switches to the signed Manganite image in place. Full steps, Secure Boot enrollment, and requirements: [documentation](./docs/index.md).
 
-### Rebase from an existing bootc system
+### Rebase
 
 Two variants are published:
 
-- **Base:** `ghcr.io/lyranile/manganite:latest`
-- **NVIDIA Open:** `ghcr.io/lyranile/manganite-nvidia-open:latest`
+- **AMD/Intel:** `ghcr.io/lyranile/manganite:latest`
+- **Nvidia:** `ghcr.io/lyranile/manganite-nvidia-open:latest`
 
 If you already run a `bootc`-based system (Bazzite, Bluefin, Aurora, Fedora Atomic, or another Universal Blue image), you can switch to Manganite in place:
 
 ```bash
-# Base
+# AMD/Intel
 sudo bootc switch ghcr.io/lyranile/manganite:latest
 
-# With NVIDIA Open
+# Nvidia
 sudo bootc switch ghcr.io/lyranile/manganite-nvidia-open:latest
 
 # Reboot to apply
@@ -76,7 +76,7 @@ sudo bootc rollback
 sudo systemctl reboot
 ```
 
-### Rebase back to another image
+### Switch back
 
 You can leave Manganite the same way you arrived — just switch to any other `bootc` image:
 
@@ -92,9 +92,9 @@ sudo systemctl reboot
 - **Shell**: Noctalia (with `noctalia-greeter` on `greetd`).
 - **Terminal / tools**: Ghostty, Micro, Zsh (with Zinit), Starship, and Homebrew CLI tools (fastfetch, eza, bat, fzf, zoxide, ripgrep, and more).
 - **Package manager**: Homebrew (via `ublue-os/brew`), unpacked on first boot; use `brew` for CLI tools instead of `mise`. A default `Brewfile` is shipped at `/usr/share/ublue-os/Brewfile` (install with `brew bundle --file=/usr/share/ublue-os/Brewfile`).
-- **GUI apps** (Flatpak, from Flathub): Firefox and a curated set of GNOME utilities.
+- **GUI apps** (Flatpak, from Flathub): Firefox, Bazaar, Flatseal, and a curated set of GNOME utilities.
 - **Graphics**: NVIDIA open akmods with a pinned kernel (see [NVIDIA](#nvidia)).
-- **Updates**: `rpm-ostreed-automatic.timer` and `flatpak-user-update.timer` enabled by default.
+- **Updates**: `bootc-fetch-apply-updates.timer` and `flatpak-user-update.timer` enabled by default.
 
 ## Secure Boot
 
@@ -106,10 +106,10 @@ If you skip that step, enroll manually:
 
 ```bash
 sudo mokutil --timeout -1
-sudo mokutil --import public_key.der
+sudo mokutil --import /etc/pki/akmods/certs/akmods-ublue.der
 ```
 
-The public key is available from the akmods repository: <https://github.com/ublue-os/akmods/raw/main/certs/public_key.der>
+If that key file is not present, download the public key from the akmods repository and import the downloaded file instead: <https://github.com/ublue-os/akmods/raw/main/certs/public_key.der>
 
 ## NVIDIA
 
@@ -124,7 +124,7 @@ just build
 just rechunk
 ```
 
-Published images are rechunked with [Chunkah](https://github.com/coreos/chunkah) strips OSTree sysroot data and turns the result into a **plain bootc image** for smaller delta updates.
+Published images are rechunked with [Chunkah](https://github.com/coreos/chunkah), which strips OSTree sysroot data and turns the result into a **plain bootc image** for smaller delta updates.
 
 ## Repository contents
 
@@ -137,9 +137,8 @@ Published images are rechunked with [Chunkah](https://github.com/coreos/chunkah)
 
 ## Communications
 
-- **📰 Blog** — Coming soon
-- **💬 Discussions** — [GitHub Discussions](https://github.com/lyranile/manganite/discussions) (strongly recommended!)
-- **📖 Documentation** — [README](./README.md)
+- **💬 Discussions** — [GitHub Discussions](https://github.com/lyranile/manganite/discussions)
+- **📖 Documentation** — [docs](./docs/index.md)
 - **🔧 Contributing Guide** — [Contributing](#contributing)
 
 ## Community
@@ -149,7 +148,7 @@ Published images are rechunked with [Chunkah](https://github.com/coreos/chunkah)
 - [bootc discussion forums](https://github.com/bootc-dev/bootc/discussions)
 - Issues: <https://github.com/lyranile/manganite/issues>
 
-## Code of Conduct
+## Conduct
 
 This project follows the [Universal Blue Community Guidelines](https://universal-blue.org/contributing.html). We are committed to providing a welcoming and inclusive environment for all contributors and users.
 
@@ -161,7 +160,7 @@ Contributions are welcome. Please open an issue or pull request on GitHub. This 
 
 This project is licensed under the Apache License 2.0 — see the [LICENSE](LICENSE) file for details.
 
-### Third-party components
+### Components
 
 Manganite builds upon several open source projects:
 
@@ -173,10 +172,6 @@ Manganite builds upon several open source projects:
 
 All incorporated components maintain their respective licenses and attributions.
 
-## Repobeats
-
-![Alt](https://repobeats.axiom.co/api/embed/placeholder.svg "Repobeats analytics image")
-
 ## Star History
 
 <a href="https://star-history.com/#lyranile/manganite&Date">
@@ -186,20 +181,6 @@ All incorporated components maintain their respective licenses and attributions.
     <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=lyranile/manganite&type=Date" />
   </picture>
 </a>
-
-## Information needed
-
-The following are not yet available and are needed to finish the public-facing documentation. Please provide them and I'll wire them in:
-
-- **ISO download link** — a hosted URL for the installer ISO produced by `build-disk.yml` (or confirmation to use GitHub Actions artifacts only).
-- **Project website** — if one exists (e.g. `getmanganite.dev`), for an install/scene picker like Aurora/Bluefin.
-- **Screenshots / hero image** — a desktop screenshot for the README and docs.
-- **Cosign public key hosting** — confirmation that `cosign.pub` stays in-repo (already present) is sufficient.
-- **Supported architectures** — amd64 only, or arm64 too (the disk workflow already supports both).
-- **Release channels** — whether `latest` is the only tag, or `stable`/dated tags should be documented.
-- **ArtifactHub repository ID** — to finish [`artifacthub-repo.yml`](./artifacthub-repo.yml).
-- **Contact / maintainer info** — for the README and Code of Conduct.
-- **Noctalia/Umbriel upstream links** — canonical docs URLs for the compositor and shell.
 
 ---
 

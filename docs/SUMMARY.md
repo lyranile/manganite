@@ -5,3 +5,4 @@
 - [Usage](usage.md)
 - [Update](update.md)
 - [Configure](configure.md)
+- [Build](build.md)

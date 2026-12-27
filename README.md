@@ -1,9 +1,9 @@
 # Manganite
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/background.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/background.svg">
-  <img alt="Manganite" src="docs/assets/background.svg" width="128">
+  <source media="(prefers-color-scheme: dark)" srcset="system_files/usr/share/icons/hicolor/scalable/apps/manganite.svg">
+  <source media="(prefers-color-scheme: light)" srcset="system_files/usr/share/icons/hicolor/scalable/apps/manganite.svg">
+  <img alt="Manganite" src="system_files/usr/share/icons/hicolor/scalable/apps/manganite.svg" width="128">
 </picture>
 
 [![Build](https://github.com/lyranile/manganite/actions/workflows/build.yml/badge.svg)](https://github.com/lyranile/manganite/actions/workflows/build.yml)

@@ -10,7 +10,6 @@ flatpak remote-add --installation="${INSTALLATION}" --if-not-exists flathub http
 
 APPS=(
 	com.github.tchx84.Flatseal
-	io.github.flattool.Warehouse
 	io.github.kolunmi.Bazaar
 	org.gnome.baobab
 	org.gnome.Calculator
@@ -20,7 +19,6 @@ APPS=(
 	org.gnome.Logs
 	org.gnome.Loupe
 	org.gnome.Papers
-	org.gnome.PikaBackup
 	org.gnome.Showtime
 	org.gnome.Snapshot
 	org.gnome.TextEditor

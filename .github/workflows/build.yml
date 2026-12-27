@@ -15,6 +15,8 @@ on:
 env:
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}" # do not edit
 
+permissions: {}
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
   cancel-in-progress: true
@@ -53,6 +55,8 @@ jobs:
 
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 #v4.0.0
+        with:
+          just-version: "1.59.0"
 
       - name: Check Just Syntax
         shell: bash
@@ -61,12 +65,15 @@ jobs:
 
       - name: Image Name
         id: image-name
+        env:
+          MATRIX_SUFFIX: ${{ matrix.image_suffix }}
+          MATRIX_VARIANT: ${{ matrix.nvidia_variant }}
         run: |
           IMAGE_NAME=$(just image_name)
 
-          IMAGE_NAME="${IMAGE_NAME}${{ matrix.image_suffix }}"
+          IMAGE_NAME="${IMAGE_NAME}${MATRIX_SUFFIX}"
           echo "IMAGE_NAME=${IMAGE_NAME}" >> $GITHUB_ENV
-          echo "NVIDIA_VARIANT=${{ matrix.nvidia_variant }}" >> $GITHUB_ENV
+          echo "NVIDIA_VARIANT=${MATRIX_VARIANT}" >> $GITHUB_ENV
 
       - name: Default Tag
         id: gen-default-tag
@@ -212,8 +219,11 @@ jobs:
 
       - name: Login to GitHub Container Registry with ORAS
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
         run: |
-          echo ${{ secrets.GITHUB_TOKEN }} | oras login ghcr.io -u ${{ github.actor }} --password-stdin
+          echo "$GH_TOKEN" | oras login ghcr.io -u "$GH_ACTOR" --password-stdin
 
       - name: Upload SBOM
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)

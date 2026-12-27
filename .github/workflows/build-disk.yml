@@ -30,6 +30,8 @@ env:
   DEFAULT_TAG: "latest"
   BIB_IMAGE: "quay.io/centos-bootc/bootc-image-builder@sha256:dab86ee6b46dcade411b37f4e70b07d93b6a06da0dbfec6fe89247a220e0d9f8"
 
+permissions: {}
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
   cancel-in-progress: true
@@ -49,20 +51,24 @@ jobs:
 
     steps:
       - name: Prepare environment
+        env:
+          MATRIX_DISK_TYPE: ${{ matrix.disk-type }}
+          RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           USER_UID=$(id -u)
           USER_GID=$(id -g)
           # Concatenate the types with a hyphen
-          DISK_TYPE=$(echo "${{ matrix.disk-type }}" | tr ' ' '-')
+          DISK_TYPE=$(echo "$MATRIX_DISK_TYPE" | tr ' ' '-')
           # Lowercase the image uri
           echo "IMAGE_REGISTRY=${IMAGE_REGISTRY,,}" >> ${GITHUB_ENV}
           echo "IMAGE_NAME=${IMAGE_NAME,,}" >> ${GITHUB_ENV}
           echo "DISK_TYPE=${DISK_TYPE}" >> ${GITHUB_ENV}
           echo "USER_UID=${USER_UID}" >> ${GITHUB_ENV}
           echo "USER_GID=${USER_GID}" >> ${GITHUB_ENV}
-          REL_TAG="${{ github.event.release.tag_name }}"
+          REL_TAG="$RELEASE_TAG_NAME"
           if [ -z "${REL_TAG}" ]; then
-            REL_TAG="${{ inputs.release_tag }}"
+            REL_TAG="$INPUT_RELEASE_TAG"
           fi
           if [ -n "${REL_TAG}" ]; then
             echo "IMAGE_TAG=${REL_TAG}" >> ${GITHUB_ENV}
@@ -87,12 +93,15 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Build disk images
         id: build
         if: ${{ matrix.disk-type != 'iso-nvidia-open' || github.event_name != 'pull_request' }}
         env:
           IMAGE_TYPE: ${{ matrix.disk-type }}
+          PLATFORM_INPUT: ${{ inputs.platform }}
         run: |
           set -eoux pipefail
           case "${IMAGE_TYPE}" in
@@ -134,8 +143,8 @@ jobs:
             --use-librepo=True \
             "${PUBLISHED_IMAGE}"
           sudo chown -R "${USER_UID}:${USER_GID}" output
-          ARCH=$([ "${{ inputs.platform }}" = "arm64" ] && echo aarch64 || echo x86_64)
-          case "${{ matrix.disk-type }}" in
+          ARCH=$([ "$PLATFORM_INPUT" = "arm64" ] && echo aarch64 || echo x86_64)
+          case "$IMAGE_TYPE" in
             iso) mv "$(find output -name '*.iso' | head -n1)" "output/manganite-stable-${ARCH}.iso" ;;
             iso-nvidia-open) mv "$(find output -name '*.iso' | head -n1)" "output/manganite-nvidia-open-stable-${ARCH}.iso" ;;
             qcow2) mv "$(find output -name '*.qcow2' | head -n1)" "output/manganite-stable-${ARCH}.qcow2" ;;

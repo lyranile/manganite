@@ -6,7 +6,7 @@
   <img alt="Manganite" src="system_files/usr/share/icons/hicolor/scalable/apps/manganite.svg" width="128">
 </picture>
 
-[![Build](https://github.com/lyranile/manganite/actions/workflows/build.yml/badge.svg)](https://github.com/lyranile/manganite/actions/workflows/build.yml)
+[![Release](https://github.com/lyranile/manganite/actions/workflows/release.yml/badge.svg)](https://github.com/lyranile/manganite/actions/workflows/release.yml)
 [![Lint](https://github.com/lyranile/manganite/actions/workflows/lint.yml/badge.svg)](https://github.com/lyranile/manganite/actions/workflows/lint.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
@@ -30,7 +30,16 @@ Manganite's mission is to provide a small, reliable, and hackable desktop operat
 
 ### Installation
 
-Download: [AMD/Intel - ISO](https://github.com/lyranile/manganite/releases/latest/download/manganite-stable-latest-x86_64.iso) · [Nvidia - ISO](https://github.com/lyranile/manganite/releases/latest/download/manganite-nvidia-open-stable-latest-x86_64.iso) · [VM - QCOW2](https://github.com/lyranile/manganite/releases/latest/download/manganite-stable-latest-x86_64.qcow2)
+Download (latest stable release): [AMD/Intel - ISO](https://github.com/lyranile/manganite/releases/latest/download/manganite-x86_64.iso.zst.part-00) · [Nvidia - ISO](https://github.com/lyranile/manganite/releases/latest/download/manganite-nvidia-open-x86_64.iso.zst.part-00) · [VM - QCOW2](https://github.com/lyranile/manganite/releases/latest/download/manganite-x86_64.qcow2.zst.part-00)
+
+Disk images exceed GitHub's 2 GiB per-asset limit, so each one ships zstd-compressed and split into parts. Download **all** `.part-*` files of one image into a single folder, verify, then reassemble:
+
+```bash
+sha256sum -c manganite-x86_64.iso.zst.sha256
+cat manganite-x86_64.iso.zst.part-* | zstd -d -o manganite-x86_64.iso
+```
+
+Every push to `main` automatically builds a dev prerelease and moves `:latest`; a commit with a `release:` subject cuts a stable `vX.Y.Z` release, moves `:stable`, and becomes the GitHub "latest" release the links above point to.
 
 Boot the ISO and install as Fedora Atomic - it switches to the signed Manganite image in place. Full steps, Secure Boot enrollment, and requirements: [documentation](./docs/index.md).
 
@@ -38,8 +47,8 @@ Boot the ISO and install as Fedora Atomic - it switches to the signed Manganite 
 
 Two variants are published:
 
-- **AMD/Intel:** `ghcr.io/lyranile/manganite:latest`
-- **Nvidia:** `ghcr.io/lyranile/manganite-nvidia-open:latest`
+- **AMD/Intel:** `ghcr.io/lyranile/manganite:latest` (newest build) · `ghcr.io/lyranile/manganite:stable` (last stable release)
+- **Nvidia:** `ghcr.io/lyranile/manganite-nvidia-open:latest` · `ghcr.io/lyranile/manganite-nvidia-open:stable`
 
 If you already run a `bootc`-based system (Bazzite, Bluefin, Aurora, Fedora Atomic, or another Universal Blue image), you can switch to Manganite in place:
 

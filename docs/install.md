@@ -16,13 +16,17 @@ ISO installs Fedora, then switches to signed Manganite (`%post` bootc switch).
 
 ## ISO
 
-1. [Download the ISO parts](index.md#download) - all `.part-*` files of one image, into one folder
+1. [Download the ISO](index.md#download) - one GHCR reference, no parts to reassemble:
 
-2. Verify and reassemble:
+   ```sh
+   oras pull ghcr.io/lyranile/manganite-disks:iso-stable
+   ```
+
+2. Verify and decompress:
 
    ```sh
    sha256sum -c manganite-x86_64.iso.zst.sha256
-   cat manganite-x86_64.iso.zst.part-* | zstd -d -o manganite-x86_64.iso
+   zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
    ```
 
 3. Write it to a USB drive:

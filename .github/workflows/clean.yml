@@ -1,4 +1,4 @@
-name: Cleanup Old Images
+name: Cleanup old images
 on:
   schedule:
     - cron: "15 0 * * 0" # 0015 UTC on Sundays
@@ -17,7 +17,7 @@ jobs:
     permissions:
       packages: write # Delete old GHCR images
     steps:
-      - name: Delete Images Older Than 90 Days
+      - name: Delete images older than 90 days
         uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

@@ -8,18 +8,19 @@ A minimal, cloud-native desktop operating system built on the [Universal Blue](h
 
 Pick your hardware, then download the matching image:
 
-- [AMD / Intel - ISO (part 1)](https://github.com/lyranile/manganite/releases/latest/download/manganite-x86_64.iso.zst.part-00) - Bare-metal install (recommended)
-- [NVIDIA - ISO (part 1)](https://github.com/lyranile/manganite/releases/latest/download/manganite-nvidia-open-x86_64.iso.zst.part-00) - Systems with an NVIDIA GPU
-- [VM - QCOW2 (part 1)](https://github.com/lyranile/manganite/releases/latest/download/manganite-x86_64.qcow2.zst.part-00) - Virtual machines
-
-Disk images exceed GitHub's 2 GiB per-asset limit, so each ships zstd-compressed and split into parts (`.part-00`, `.part-01`, ... on the [latest release](https://github.com/lyranile/manganite/releases/latest)). Download **all** parts of one image into a single folder, verify, then reassemble:
+One GHCR reference per image - no parts to reassemble:
 
 ```sh
+oras pull ghcr.io/lyranile/manganite-disks:iso-stable             # AMD/Intel ISO (recommended)
+oras pull ghcr.io/lyranile/manganite-disks:iso-nvidia-open-stable # NVIDIA ISO
+oras pull ghcr.io/lyranile/manganite-disks:qcow2-stable           # VM image
 sha256sum -c manganite-x86_64.iso.zst.sha256
-cat manganite-x86_64.iso.zst.part-* | zstd -d -o manganite-x86_64.iso
+zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
 ```
 
-Every push to `main` automatically publishes a dev prerelease (`:latest`); a commit with a `release:` subject cuts a stable release - that is what the links above serve (`releases/latest`), what `:stable` points at, and where the checksums live. See [Build](build.md#disk-images) for how releases are cut.
+Rolling `:iso` follows the latest build; exact versions are pinned as `:iso-<version>`.
+
+Every push to `main` automatically publishes a dev prerelease (`:latest`); a commit with a `release:` subject cuts a stable release - that moves `:stable` and the `:*-stable` disk refs above, which carry the checksums with them. See [Build](build.md#disk-images) for how releases are cut.
 
 ## Projects
 

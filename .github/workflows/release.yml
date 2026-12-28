@@ -163,7 +163,7 @@ jobs:
           retention-days: 1
 
   build:
-    name: Build and push image
+    name: Build and push image (manganite${{ matrix.image_suffix }})
     needs: version
     runs-on: ubuntu-26.04
     timeout-minutes: 180
@@ -171,13 +171,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - variant: nvidia-open
-            nvidia_variant: open
-            image_suffix: "-nvidia-open"
-          - variant: none
-            nvidia_variant: none
-            image_suffix: ""
+        image_suffix: ["", "-nvidia-open"]
 
     permissions:
       contents: read
@@ -206,15 +200,18 @@ jobs:
       - name: Prepare environment
         env:
           MATRIX_SUFFIX: ${{ matrix.image_suffix }}
-          MATRIX_VARIANT: ${{ matrix.nvidia_variant }}
           VERSION_TAG: ${{ needs.version.outputs.version }}
         run: |
           IMAGE_NAME="$(just image_name)${MATRIX_SUFFIX}"
+          NVIDIA_VARIANT="none"
+          if [[ "${MATRIX_SUFFIX}" == "-nvidia-open" ]]; then
+            NVIDIA_VARIANT="open"
+          fi
           {
             # Lowercase the image uri https://github.com/macbre/push-to-ghcr/issues/12
             echo "IMAGE_NAME=${IMAGE_NAME,,}"
             echo "IMAGE_REGISTRY=${IMAGE_REGISTRY,,}"
-            echo "NVIDIA_VARIANT=${MATRIX_VARIANT}"
+            echo "NVIDIA_VARIANT=${NVIDIA_VARIANT}"
             echo "PRIMARY_TAG=${VERSION_TAG}"
           } >> "$GITHUB_ENV"
 

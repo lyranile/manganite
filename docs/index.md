@@ -15,12 +15,13 @@ oras pull ghcr.io/lyranile/manganite-disks:iso-stable             # AMD/Intel IS
 oras pull ghcr.io/lyranile/manganite-disks:iso-nvidia-open-stable # NVIDIA ISO
 oras pull ghcr.io/lyranile/manganite-disks:qcow2-stable           # VM image
 sha256sum -c manganite-x86_64.iso.zst.sha256
+cosign verify-blob --key cosign.pub --signature manganite-x86_64.iso.zst.sig manganite-x86_64.iso.zst
 zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
 ```
 
 Rolling `:iso` follows the latest build; exact versions are pinned as `:iso-<version>`.
 
-Every push to `main` automatically publishes a dev prerelease (`:latest`); a commit with a `release:` subject cuts a stable release - that moves `:stable` and the `:*-stable` disk refs above, which carry the checksums with them. See [Build](build.md#disk-images) for how releases are cut.
+`latest`: every push. `stable`: `release:` commits. See [Build](build.md#disk-images).
 
 ## Projects
 

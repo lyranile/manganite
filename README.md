@@ -37,12 +37,13 @@ oras pull ghcr.io/lyranile/manganite-disks:iso-stable             # AMD/Intel IS
 oras pull ghcr.io/lyranile/manganite-disks:iso-nvidia-open-stable # NVIDIA ISO
 oras pull ghcr.io/lyranile/manganite-disks:qcow2-stable           # VM image
 sha256sum -c manganite-x86_64.iso.zst.sha256
+cosign verify-blob --key cosign.pub --signature manganite-x86_64.iso.zst.sig manganite-x86_64.iso.zst
 zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
 ```
 
 Rolling `:iso` follows the latest build; exact versions are pinned as `:iso-<version>`.
 
-Every push to `main` automatically builds a dev prerelease and moves `:latest`; a commit with a `release:` subject cuts a stable `vX.Y.Z` release, moves `:stable`, becomes the GitHub "latest" release, and moves the `:*-stable` disk refs above.
+`latest`: every push. `stable`: `release:` commits.
 
 Boot the ISO and install as Fedora Atomic - it switches to the signed Manganite image in place. Full steps, Secure Boot enrollment, and requirements: [documentation](./docs/index.md).
 
@@ -125,7 +126,7 @@ If that key file is not present, download the public key from the akmods reposit
 
 ## NVIDIA
 
-The default build enables the open NVIDIA stack (`NVIDIA_VARIANT="open"`). It layers prebuilt open NVIDIA akmods and pins the kernel to the version the modules were built against, so do not upgrade the kernel independently. To build a plain (no-NVIDIA) image, set `NVIDIA_VARIANT="none"` before building.
+The default build has no NVIDIA stack. Set `NVIDIA_VARIANT="open"` to layer prebuilt open NVIDIA akmods; the kernel is pinned to the version the modules were built against, so do not upgrade the kernel independently.
 
 ## Building locally
 

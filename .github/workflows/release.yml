@@ -596,16 +596,14 @@ jobs:
 
           Single reference per image - no parts to reassemble:
 
-          \`\`\`sh
           oras pull ${DISK_REGISTRY}:iso-${VERSION_TAG}             # AMD/Intel ISO
           oras pull ${DISK_REGISTRY}:iso-nvidia-open-${VERSION_TAG} # NVIDIA ISO
           oras pull ${DISK_REGISTRY}:qcow2-${VERSION_TAG}           # VM image
           sha256sum -c manganite-x86_64.iso.zst.sha256
           cosign verify-blob --key cosign.pub --signature manganite-x86_64.iso.zst.sig manganite-x86_64.iso.zst
           zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
-          \`\`\`
 
-          \`latest\`: every push. \`stable\`: \`release:\` commits. SBOMs: \`<image>-<version>.spdx.json\`.
+          latest: every push. stable: release: commits. SBOMs: image-version.spdx.json.
           EOF
 
           if gh release view "${VERSION_TAG}" >/dev/null 2>&1; then

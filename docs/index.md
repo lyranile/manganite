@@ -38,8 +38,13 @@ zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
 
 ### Channels
 
-- **Latest (dev, every push):** tag `vX.Y.0-dev.N` (GitHub prerelease), containers `ghcr.io/lyranile/manganite:latest` and `ghcr.io/lyranile/manganite-nvidia-open:latest`, disks `manganite-disks:iso`, `manganite-disks:iso-nvidia-open`, `manganite-disks:qcow2` - [All releases](https://github.com/lyranile/manganite/releases)
-- **Stable (`release:` commits):** tag `vX.Y.Z`, containers `ghcr.io/lyranile/manganite:stable` and `ghcr.io/lyranile/manganite-nvidia-open:stable`, disks `manganite-disks:iso-stable`, `manganite-disks:iso-nvidia-open-stable`, `manganite-disks:qcow2-stable` - [Latest stable](https://github.com/lyranile/manganite/releases/latest)
+**[Latest Releases](https://github.com/lyranile/manganite/releases)**L
+- `ghcr.io/lyranile/manganite:latest`
+- `ghcr.io/lyranile/manganite-nvidia-open:latest`
+- 
+**[Stable Releases](https://github.com/lyranile/manganite/releases/latest)**: 
+- `ghcr.io/lyranile/manganite:stable`
+- `ghcr.io/lyranile/manganite-nvidia-open:stable`
 
 ## Mission
 
@@ -50,9 +55,7 @@ zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
 
 ## Base
 
-Immutable Fedora Atomic (bootc) from Universal Blue `base-main`.
-
-Two variants are published:
+Two variants are published from immutable Universal Blue's base:
 
 - **[manganite](https://github.com/lyranile/manganite/pkgs/container/manganite)** - Stock Fedora kernel modules
 - **[manganite-nvidia-open](https://github.com/lyranile/manganite/pkgs/container/manganite-nvidia-open)** - NVIDIA open modules

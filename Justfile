@@ -529,10 +529,10 @@ secureboot $target_image=image_name $tag=default_tag:
 
 # Generate SBOM
 [group('Utility')]
-gen-sbom $target_image=image_name $tag=default_tag:
+gen-sbom $target_image=image_name $tag=default_tag $syft_cmd="syft":
     #!/usr/bin/env bash
     set -eoux pipefail
-    if ! command -v syft >/dev/null 2>&1; then
+    if ! command -v "${syft_cmd}" >/dev/null 2>&1; then
         echo "::error::syft not found; cannot generate SBOM" >&2
         exit 1
     fi
@@ -543,25 +543,8 @@ gen-sbom $target_image=image_name $tag=default_tag:
     mkdir -p "${ROOTFS}"
     ${PODMAN} export "${target_image##*/}" | tar -C "${ROOTFS}" -xf -
     ${PODMAN} container rm "${target_image##*/}"
-    GOMEMLIMIT=3GiB GOGC=25 syft --source-name "${target_image}:${tag}" --parallelism 1 --override-default-catalogers rpm-db-cataloger "${OUT_DIR}" -o "syft-json=${OUT_DIR}/sbom.json"
+    GOMEMLIMIT=3GiB GOGC=25 "${syft_cmd}" --source-name "${target_image}:${tag}" --parallelism 1 --override-default-catalogers rpm-db-cataloger "${OUT_DIR}" -o "syft-json=${OUT_DIR}/sbom.json"
     rm -rf "${ROOTFS}"
-    if [[ ! -f "${OUT_DIR}/sbom.json" ]]; then
-        echo "::error::SBOM was not produced at ${OUT_DIR}/sbom.json" >&2
-        exit 1
-    fi
-
-# Generate SBOM from a published registry image (CI, after push)
-[group('Utility')]
-gen-sbom-registry $target_image=image_name $tag=default_tag:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if ! command -v syft >/dev/null 2>&1; then
-        echo "::error::syft not found; cannot generate SBOM" >&2
-        exit 1
-    fi
-    OUT_DIR="sbom_out/${target_image##*/}"
-    mkdir -p "${OUT_DIR}"
-    GOMEMLIMIT=3GiB GOGC=25 syft "registry:${target_image}:${tag}" --source-name "${target_image}:${tag}" --scope squashed --parallelism 1 --override-default-catalogers rpm-db-cataloger -o "syft-json=${OUT_DIR}/sbom.json"
     if [[ ! -f "${OUT_DIR}/sbom.json" ]]; then
         echo "::error::SBOM was not produced at ${OUT_DIR}/sbom.json" >&2
         exit 1

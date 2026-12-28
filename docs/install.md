@@ -66,7 +66,7 @@ Pick `manganite-nvidia-open` on NVIDIA systems, `manganite` otherwise.
 
 With the NVIDIA stack (`NVIDIA_VARIANT="open"`), the kernel is pinned to the akmod build - don't upgrade the kernel independently.
 
-Plain image (default): `just build` - see [Build](build.md#building-locally).
+Plain image (default): `just build` - see [Build](build.md#build).
 
 ## Backups
 
@@ -111,6 +111,12 @@ sudo systemctl reboot
 
 After rebooting, confirm the running image with `sudo bootc status`.
 
-Pin the last stable release instead of the rolling tag: `bootc switch ghcr.io/lyranile/manganite:stable` (or an exact version tag such as `:v0.1.0`).
+Pin the last stable release instead of the rolling tag: `bootc switch ghcr.io/lyranile/manganite:stable` (or an exact version tag such as `:v0.1.0`). All latest/stable references: [Download](index.md#channels).
+
+Verify the image signature:
+
+```sh
+cosign verify --key cosign.pub --new-bundle-format=false ghcr.io/lyranile/manganite
+```
 
 Changed your mind? See [Update](update.md#rollback).

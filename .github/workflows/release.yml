@@ -218,15 +218,6 @@ jobs:
             echo "PRIMARY_TAG=${VERSION_TAG}"
           } >> "$GITHUB_ENV"
 
-      # Cache podman/container storage so unchanged layers aren't rebuilt
-      - name: Restore build cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.local/share/containers
-          key: podman-${{ runner.os }}-${{ hashFiles('Containerfile','Justfile','build_files/**','system_files/**') }}
-          restore-keys: |
-            podman-${{ runner.os }}-
-
       # This actually builds the container image
       - name: Build image
         id: build-image
@@ -264,6 +255,21 @@ jobs:
             --certificate-oidc-issuer https://token.actions.githubusercontent.com \
             --certificate-identity-regexp '^https://github\.com/coreos/chunkah/' \
             "${chunkah}"
+
+      - name: Setup Syft
+        id: setup-syft
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: anchore/sbom-action/download-syft@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          syft-version: v1.44.0
+
+      - name: Generate SBOM
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        id: generate-sbom
+        env:
+          SYFT_CMD: ${{ steps.setup-syft.outputs.cmd }}
+        run: |
+          just gen-sbom "${IMAGE_NAME}" "${PRIMARY_TAG}" "${SYFT_CMD}"
 
       # Content-based layer splitting for smaller delta updates
       - name: Rechunk with Chunkah
@@ -308,26 +314,6 @@ jobs:
 
           echo "digest=${digest}" >> $GITHUB_OUTPUT
 
-      # SBOM is scanned from the pushed registry image (Bluefin inline style):
-      # no rootfs export, and it covers the chunked image actually published
-      - name: Set up Syft
-        id: setup-syft
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: anchore/sbom-action/download-syft@e22c389904149dbc22b58101806040fa8d37a610 # v0
-        with:
-          syft-version: v1.44.0
-
-      - name: Generate SBOM
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        id: generate-sbom
-        timeout-minutes: 8
-        continue-on-error: true
-        env:
-          SYFT_CMD: ${{ steps.setup-syft.outputs.cmd }}
-        run: |
-          export PATH="$(dirname "${SYFT_CMD}"):$PATH"
-          just gen-sbom-registry "${IMAGE_REGISTRY}/${IMAGE_NAME}" "${PRIMARY_TAG}"
-
       # This section is optional and only needs to be enabled if you plan on distributing
       # your project for others to consume. You will need to create a public and private key
       # using Cosign and save the private key as a repository secret in Github for this workflow
@@ -358,7 +344,7 @@ jobs:
           echo "$GH_TOKEN" | oras login ghcr.io -u "$GH_ACTOR" --password-stdin
 
       - name: Upload SBOM
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.generate-sbom.outcome == 'success'
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         id: upload-sbom
         env:
           IMAGE: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
@@ -377,22 +363,13 @@ jobs:
           echo "sbom_digest=${sbom_digest}" >> $GITHUB_OUTPUT
 
       - name: Sign SBOM OCI artifact
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.upload-sbom.outcome == 'success'
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
           COSIGN_EXPERIMENTAL: false
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
           SBOM_DIGEST: ${{ steps.upload-sbom.outputs.sbom_digest }}
         run: |
           cosign sign -y --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY ${IMAGE_REGISTRY}/${IMAGE_NAME}@${SBOM_DIGEST}
-
-      - name: Upload SBOM artifact
-        if: github.event_name != 'pull_request' && steps.generate-sbom.outcome == 'success'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: sbom-${{ env.IMAGE_NAME }}
-          path: sbom_out/${{ env.IMAGE_NAME }}/sbom.json
-          if-no-files-found: error
-          retention-days: 1
 
       - name: Attestation
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
@@ -570,18 +547,16 @@ jobs:
       GH_REPO: ${{ github.repository }}
 
     steps:
-      - name: Download release notes and SBOMs
+      - name: Download release notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
           gh run download "${RUN_ID}" -p 'release-notes' -D notes
-          gh run download "${RUN_ID}" -p 'sbom-*' -D sboms || echo "No SBOM artifacts in this run"
-          ls -lh notes sboms 2>/dev/null || ls -lh notes
+          ls -lh notes
 
-      # Draft first, so a failed upload never leaves a public empty release
-      - name: Create draft release
+      - name: Create release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION_TAG: ${{ needs.version.outputs.version }}
@@ -603,7 +578,9 @@ jobs:
           cosign verify-blob --key cosign.pub --signature manganite-x86_64.iso.zst.sig manganite-x86_64.iso.zst
           zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
 
-          latest: every push. stable: release: commits. SBOMs: image-version.spdx.json.
+          latest: every push. stable: release: commits. SBOM: attached to the container images (ORAS).
+          Container images: ${IMAGE_REGISTRY}/manganite:latest · ${IMAGE_REGISTRY}/manganite:stable (also -nvidia-open).
+          All latest/stable references: https://lyranile.github.io/manganite/#download
           EOF
 
           if gh release view "${VERSION_TAG}" >/dev/null 2>&1; then
@@ -613,37 +590,20 @@ jobs:
               --target "${TARGET_SHA}" \
               --title "Manganite ${VERSION_TAG}" \
               --notes-file notes/release-notes.md \
-              --draft
+              --latest
           else
             gh release create "${VERSION_TAG}" \
               --target "${TARGET_SHA}" \
               --title "Manganite ${VERSION_TAG}" \
               --notes-file notes/release-notes.md \
-              --draft --prerelease
+              --prerelease
           fi
 
-      - name: Upload changelog and publish release
+      - name: Upload changelog
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION_TAG: ${{ needs.version.outputs.version }}
-          CHANNEL: ${{ needs.version.outputs.channel }}
-          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          assets=(notes/CHANGELOG.md)
-          for f in sboms/sbom-*/sbom.json; do
-            [[ -e "${f}" ]] || continue
-            image_name="$(basename "$(dirname "${f}")" | sed 's/^sbom-//')"
-            cp "${f}" "${image_name}-${VERSION_TAG}.spdx.json"
-            assets+=("${image_name}-${VERSION_TAG}.spdx.json")
-          done
-          gh release upload "${VERSION_TAG}" "${assets[@]}" --clobber
-          release_id=$(gh release view "${VERSION_TAG}" --json databaseId --jq .databaseId)
-          if [[ "${CHANNEL}" == "stable" ]]; then
-            gh api -X PATCH "repos/${REPO}/releases/${release_id}" \
-              -f draft=false -f make_latest=true
-          else
-            gh api -X PATCH "repos/${REPO}/releases/${release_id}" \
-              -f draft=false -f make_latest=false
-          fi
+          gh release upload "${VERSION_TAG}" notes/CHANGELOG.md --clobber
           gh release view "${VERSION_TAG}" --json tagName,url,isPrerelease --jq .

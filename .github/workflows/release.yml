@@ -4,13 +4,16 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 env:
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}" # do not edit
-  BIB_IMAGE: "quay.io/centos-bootc/bootc-image-builder@sha256:dab86ee6b46dcade411b37f4e70b07d93b6a06da0dbfec6fe89247a220e0d9f8"
 
 permissions: {}
 
@@ -20,9 +23,59 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  changes:
+    name: Changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      disk: ${{ steps.changes.outputs.disk }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Detect changed files
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          disk=false
+
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            range="${BASE_SHA}..${HEAD_SHA}"
+          elif [[ ! "${BEFORE_SHA}" =~ ^0+$ ]] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            range="${BEFORE_SHA}..HEAD"
+          elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            range="HEAD~1..HEAD"
+          else
+            range=""
+          fi
+
+          if [[ -z "${range}" ]]; then
+            disk=true
+          else
+            changed=$(git diff --name-only "${range}")
+            if grep -qE '^disk_config/|\.github/workflows/release\.yml$' <<< "${changed}"; then
+              disk=true
+            fi
+          fi
+
+          echo "disk=${disk}" >> "$GITHUB_OUTPUT"
+
   version:
     name: Determine version
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     outputs:
@@ -38,7 +91,7 @@ jobs:
           fetch-tags: true
 
       - name: Install git-cliff
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
         with:
           tool: git-cliff
@@ -65,7 +118,7 @@ jobs:
           fi
 
           channel=dev
-          if [[ "${BEFORE_SHA}" =~ ^0+$ ]] || ! git rev-parse --verify "${BEFORE_SHA}^{commit}" >/dev/null 2>&1; then
+          if [[ -z "${BEFORE_SHA}" || "${BEFORE_SHA}" =~ ^0+$ ]] || ! git rev-parse --verify "${BEFORE_SHA}^{commit}" >/dev/null 2>&1; then
             messages=$(git log -1 --format=%B HEAD)
           else
             messages=$(git log --format=%B "${BEFORE_SHA}..HEAD")
@@ -100,7 +153,7 @@ jobs:
           echo "channel=${channel} version=${version} last_stable=${last_stable:-none}"
 
       - name: Upload release notes
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-notes
@@ -113,7 +166,7 @@ jobs:
     name: Build and push image
     needs: version
     runs-on: ubuntu-26.04
-    environment: build
+    timeout-minutes: 180
 
     strategy:
       fail-fast: false
@@ -133,7 +186,6 @@ jobs:
       attestations: write # Build provenance attestation
 
     steps:
-      # These stage versions are pinned by https://github.com/renovatebot/renovate
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -147,35 +199,24 @@ jobs:
         with:
           just-version: "1.59.0"
 
-      - name: Check Just Syntax
-        shell: bash
+      - name: Check just syntax
         run: |
           just check
 
-      - name: Image Name
-        id: image-name
+      - name: Prepare environment
         env:
           MATRIX_SUFFIX: ${{ matrix.image_suffix }}
           MATRIX_VARIANT: ${{ matrix.nvidia_variant }}
-        run: |
-          IMAGE_NAME=$(just image_name)
-
-          IMAGE_NAME="${IMAGE_NAME}${MATRIX_SUFFIX}"
-          echo "IMAGE_NAME=${IMAGE_NAME}" >> $GITHUB_ENV
-          echo "NVIDIA_VARIANT=${MATRIX_VARIANT}" >> $GITHUB_ENV
-
-      - name: Primary Tag
-        id: gen-primary-tag
-        env:
           VERSION_TAG: ${{ needs.version.outputs.version }}
         run: |
-          echo "PRIMARY_TAG=${VERSION_TAG}" >> $GITHUB_ENV
-
-      - name: Prepare environment
-        run: |
-          # Lowercase the image uri https://github.com/macbre/push-to-ghcr/issues/12
-          echo "IMAGE_REGISTRY=${IMAGE_REGISTRY,,}" >> ${GITHUB_ENV}
-          echo "IMAGE_NAME=${IMAGE_NAME,,}" >> ${GITHUB_ENV}
+          IMAGE_NAME="$(just image_name)${MATRIX_SUFFIX}"
+          {
+            # Lowercase the image uri https://github.com/macbre/push-to-ghcr/issues/12
+            echo "IMAGE_NAME=${IMAGE_NAME,,}"
+            echo "IMAGE_REGISTRY=${IMAGE_REGISTRY,,}"
+            echo "NVIDIA_VARIANT=${MATRIX_VARIANT}"
+            echo "PRIMARY_TAG=${VERSION_TAG}"
+          } >> "$GITHUB_ENV"
 
       # Cache podman/container storage so unchanged layers aren't rebuilt
       - name: Restore build cache
@@ -187,28 +228,26 @@ jobs:
             podman-${{ runner.os }}-
 
       # This actually builds the container image
-      - name: Build Image
+      - name: Build image
         id: build-image
         run: |
           just build \
-            ${IMAGE_NAME} \
-            ${PRIMARY_TAG}
+            "${IMAGE_NAME}" \
+            "${PRIMARY_TAG}"
 
-      - name: Setup Syft
-        id: setup-syft
-        if: github.event_name != 'pull_request'
-        uses: anchore/sbom-action/download-syft@e22c389904149dbc22b58101806040fa8d37a610 # v0
-        with:
-          syft-version: v1.39.0
-
-      - name: Generate SBOM
-        if: github.event_name != 'pull_request'
-        id: generate-sbom
+      - name: Generate build tags
+        id: gen-build-tags
         env:
-          SYFT_CMD: ${{ steps.setup-syft.outputs.cmd }}
+          CHANNEL: ${{ needs.version.outputs.channel }}
         run: |
-          export PATH="$(dirname "${SYFT_CMD}"):$PATH"
-          just gen-sbom "${IMAGE_NAME}" "${PRIMARY_TAG}"
+          alias_tags="$(just generate-build-tags \
+                        "${IMAGE_NAME}" \
+                        "${PRIMARY_TAG}" \
+                        "${CHANNEL}")"
+
+          echo "Tags for this Action..."
+          echo "${alias_tags}"
+          echo "alias_tags=${alias_tags}" >> "$GITHUB_OUTPUT"
 
       - name: Install Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
@@ -234,30 +273,7 @@ jobs:
             "${IMAGE_NAME}" \
             "${PRIMARY_TAG}"
 
-      - name: Upload Chunkah manifest
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: chunkah-manifest-${{ matrix.variant }}
-          path: chunkah-manifest.json
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Generate Build Tags
-        id: gen-build-tags
-        env:
-          CHANNEL: ${{ needs.version.outputs.channel }}
-        run: |
-          alias_tags="$(just generate-build-tags \
-                        "${IMAGE_NAME}" \
-                        "${PRIMARY_TAG}" \
-                        "${CHANNEL}")"
-
-          echo "Tags for this Action..."
-          echo "${alias_tags}"
-          echo "alias_tags=${alias_tags}" >> $GITHUB_OUTPUT
-
-      - name: Tag Image
+      - name: Tag image
         id: tag-images
         env:
           ALIAS_TAGS: ${{ steps.gen-build-tags.outputs.alias_tags }}
@@ -277,7 +293,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Push To GHCR
+      - name: Push to GHCR
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         id: push-image
         env:
@@ -285,12 +301,32 @@ jobs:
         run: |
           set -euox pipefail
           for tag in ${ALIAS_TAGS}; do
-            podman push --digestfile=/tmp/digestfile ${IMAGE_NAME}:${tag} ${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}
+            podman push --digestfile=/tmp/digestfile "${IMAGE_NAME}:${tag}" "${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}"
           done
 
           digest=$(< /tmp/digestfile)
 
           echo "digest=${digest}" >> $GITHUB_OUTPUT
+
+      # SBOM is scanned from the pushed registry image (Bluefin inline style):
+      # no rootfs export, and it covers the chunked image actually published
+      - name: Set up Syft
+        id: setup-syft
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: anchore/sbom-action/download-syft@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          syft-version: v1.44.0
+
+      - name: Generate SBOM
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        id: generate-sbom
+        timeout-minutes: 8
+        continue-on-error: true
+        env:
+          SYFT_CMD: ${{ steps.setup-syft.outputs.cmd }}
+        run: |
+          export PATH="$(dirname "${SYFT_CMD}"):$PATH"
+          just gen-sbom-registry "${IMAGE_REGISTRY}/${IMAGE_NAME}" "${PRIMARY_TAG}"
 
       # This section is optional and only needs to be enabled if you plan on distributing
       # your project for others to consume. You will need to create a public and private key
@@ -309,7 +345,7 @@ jobs:
           # use old bundle format, so we can use newer cosign 3.X.X instead of 2.X.X
           cosign sign -y --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}
 
-      - name: Setup ORAS
+      - name: Set up ORAS
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2.0.5
 
@@ -322,7 +358,7 @@ jobs:
           echo "$GH_TOKEN" | oras login ghcr.io -u "$GH_ACTOR" --password-stdin
 
       - name: Upload SBOM
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.generate-sbom.outcome == 'success'
         id: upload-sbom
         env:
           IMAGE: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
@@ -336,17 +372,27 @@ jobs:
             --annotation filename=$(basename "$SBOM") \
             "${IMAGE}@${DIGEST}" \
             "$(basename ${SBOM})"
-          sbom_digest=$(oras discover --format json "${IMAGE}@${DIGEST}" | jq -r '.referrers[] | select(.artifactType == "application/vnd.spdx+json") | .digest')
+          sbom_digest=$(oras discover --format json "${IMAGE}@${DIGEST}" | jq -r '[.referrers[] | select(.artifactType == "application/vnd.spdx+json") | .digest] | first // empty')
+          : "${sbom_digest:?ORAS did not return an SBOM referrer digest}"
           echo "sbom_digest=${sbom_digest}" >> $GITHUB_OUTPUT
 
-      - name: Sign SBOM OCI Artifact
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+      - name: Sign SBOM OCI artifact
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.upload-sbom.outcome == 'success'
         env:
           COSIGN_EXPERIMENTAL: false
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
           SBOM_DIGEST: ${{ steps.upload-sbom.outputs.sbom_digest }}
         run: |
           cosign sign -y --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY ${IMAGE_REGISTRY}/${IMAGE_NAME}@${SBOM_DIGEST}
+
+      - name: Upload SBOM artifact
+        if: github.event_name != 'pull_request' && steps.generate-sbom.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ env.IMAGE_NAME }}
+          path: sbom_out/${{ env.IMAGE_NAME }}/sbom.json
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Attestation
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
@@ -358,64 +404,67 @@ jobs:
 
   disk:
     name: Build disk images (${{ matrix.disk-type }})
-    if: github.event_name == 'push'
-    needs: [version, build]
+    if: ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) || (github.event_name == 'pull_request' && needs.changes.outputs.disk == 'true')
+    needs: [version, build, changes]
     runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
     strategy:
       fail-fast: false
       matrix:
         disk-type: ["qcow2", "iso", "iso-nvidia-open"]
+
     permissions:
       contents: read
-      packages: read # Pull published images from GHCR
+      packages: write # Pull the published image and push disk artifacts to GHCR
+      id-token: write # Signing and attestation via OIDC
+      attestations: write # Disk provenance attestation
 
     steps:
-      - name: Maximize build space
-        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
-        with:
-          extra-squeeze: true
-
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      # Split into <2 GiB parts: GitHub release asset limit
-      - name: Build, compress and split disk image
-        id: build
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+        with:
+          extra-squeeze: true
+
+      - name: Install Cosign
+        if: github.event_name != 'pull_request'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          # be careful when upgrading major versions
+          cosign-release: "v3.1.2"
+
+      # Same bootc-image-builder invocation as the previous build-disk workflow
+      - name: Build disk image
         env:
           IMAGE_TYPE: ${{ matrix.disk-type }}
-          VERSION_TAG: ${{ needs.version.outputs.version }}
-          CHANNEL: ${{ needs.version.outputs.channel }}
+          EVENT_NAME: ${{ github.event_name }}
+          IMAGE_TAG: ${{ github.event_name == 'pull_request' && 'latest' || needs.version.outputs.version }}
           REPO_NAME: ${{ github.event.repository.name }}
+          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
         run: |
           set -euo pipefail
-          IMAGE_NAME="${REPO_NAME}"
-          IMAGE_NAME="${IMAGE_NAME,,}"
+          IMAGE_NAME="${REPO_NAME,,}"
           IMAGE_REGISTRY="${IMAGE_REGISTRY,,}"
           case "${IMAGE_TYPE}" in
-            iso)
-              CONFIG="./disk_config/iso.toml"
-              PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}:${VERSION_TAG}"
-              BIB_TYPE="iso"
-              BASE_NAME="manganite-x86_64.iso"
-              ;;
-            iso-nvidia-open)
-              CONFIG="./disk_config/iso-nvidia-open.toml"
-              PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}-nvidia-open:${VERSION_TAG}"
-              BIB_TYPE="iso"
-              BASE_NAME="manganite-nvidia-open-x86_64.iso"
-              ;;
-            *)
-              CONFIG="./disk_config/disk.toml"
-              PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}:${VERSION_TAG}"
-              BIB_TYPE="${IMAGE_TYPE}"
-              BASE_NAME="manganite-x86_64.qcow2"
-              ;;
+            iso) CONFIG="./disk_config/iso.toml"; PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"; BIB_TYPE="iso"; BASE_NAME="manganite-x86_64.iso" ;;
+            iso-nvidia-open) CONFIG="./disk_config/iso-nvidia-open.toml"; PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}-nvidia-open:${IMAGE_TAG}"; BIB_TYPE="iso"; BASE_NAME="manganite-nvidia-open-x86_64.iso" ;;
+            *) CONFIG="./disk_config/disk.toml"; PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"; BIB_TYPE="${IMAGE_TYPE}"; BASE_NAME="manganite-x86_64.qcow2" ;;
           esac
 
-          USER_UID=$(id -u)
-          USER_GID=$(id -g)
+          # Single source for the BIB pin: image-template.env (also used by local just recipes)
+          BIB_IMAGE="$(sed -n 's/^BIB_IMAGE="\(.*\)"/\1/p' image-template.env)"
+          : "${BIB_IMAGE:?BIB_IMAGE not set in image-template.env}"
+
+          # Pin the ISO kickstart to this release instead of :latest
+          PINNED_CONFIG="$(mktemp)"
+          sed -E "s|(ghcr.io/lyranile/[a-z0-9-]+):latest|\1:${IMAGE_TAG}|" "${CONFIG}" > "${PINNED_CONFIG}"
+
+          # Public package: pulled unauthenticated, as before
           sudo podman pull "${PUBLISHED_IMAGE}"
           sudo mkdir -p output rpm-gpg
           sudo podman run --rm -v ./rpm-gpg:/out:Z "${PUBLISHED_IMAGE}" \
@@ -429,7 +478,7 @@ jobs:
             --security-opt label=type:unconfined_t \
             -v ./rpm-gpg:/etc/pki/rpm-gpg:ro,Z \
             -v ./rpm-gpg:/usr/share/pki/rpm-gpg:ro,Z \
-            -v "$PWD/$CONFIG:/config.toml:ro" \
+            -v "${PINNED_CONFIG}:/config.toml:ro" \
             -v "$PWD/output:/output" \
             -v /var/lib/containers/storage:/var/lib/containers/storage \
             "${BIB_IMAGE}" \
@@ -437,50 +486,99 @@ jobs:
             --rootfs btrfs \
             --use-librepo=True \
             "${PUBLISHED_IMAGE}"
-          sudo chown -R "${USER_UID}:${USER_GID}" output
+          sudo chown -R "$(id -u):$(id -g)" output
 
           case "${IMAGE_TYPE}" in
             qcow2) SRC=$(find output -name '*.qcow2' | head -n1) ;;
             *) SRC=$(find output -name '*.iso' | head -n1) ;;
           esac
+          : "${SRC:?bootc-image-builder produced no ${IMAGE_TYPE} output}"
+
           rm -rf dist && mkdir dist
           mv "${SRC}" "dist/${BASE_NAME}"
           zstd -T0 -3 -q "dist/${BASE_NAME}"
-          split -b 1900M -d "dist/${BASE_NAME}.zst" "dist/${BASE_NAME}.zst.part-"
-          rm -f "dist/${BASE_NAME}" "dist/${BASE_NAME}.zst"
-          (cd dist && sha256sum "${BASE_NAME}.zst.part-"* > "${BASE_NAME}.zst.sha256")
+          rm -f "dist/${BASE_NAME}"
+          (cd dist && sha256sum "${BASE_NAME}.zst" > "${BASE_NAME}.zst.sha256")
+          if [[ "${EVENT_NAME}" != "pull_request" ]]; then
+            cosign sign-blob -y --new-bundle-format=false --use-signing-config=false \
+              --key env://COSIGN_PRIVATE_KEY \
+              --output-signature "dist/${BASE_NAME}.zst.sig" \
+              "dist/${BASE_NAME}.zst"
+          fi
           ls -lh dist
 
-      - name: Upload disk image parts to Job Artifacts
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Attest disk provenance
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
-          name: disk-${{ matrix.disk-type }}
-          path: dist
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
-          overwrite: true
+          subject-path: dist/*.zst
+
+      - name: Set up ORAS
+        if: github.event_name != 'pull_request'
+        uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2.0.5
+
+      - name: Login to GitHub Container Registry with ORAS
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+        run: |
+          echo "$GH_TOKEN" | oras login ghcr.io -u "$GH_ACTOR" --password-stdin
+
+      # One GHCR reference per disk image: no parts, and no 2 GiB release-asset limit.
+      # Blobs are pushed once; extra tags are manifest-only.
+      - name: Publish disk image to GHCR
+        if: github.event_name != 'pull_request'
+        env:
+          IMAGE_TYPE: ${{ matrix.disk-type }}
+          VERSION_TAG: ${{ needs.version.outputs.version }}
+          CHANNEL: ${{ needs.version.outputs.channel }}
+        run: |
+          set -euo pipefail
+          DISK_REGISTRY="${IMAGE_REGISTRY,,}/manganite-disks"
+
+          case "${IMAGE_TYPE}" in
+            iso) BASE_NAME="manganite-x86_64.iso" ;;
+            iso-nvidia-open) BASE_NAME="manganite-nvidia-open-x86_64.iso" ;;
+            *) BASE_NAME="manganite-x86_64.qcow2" ;;
+          esac
+
+          TAGS=("${IMAGE_TYPE}-${VERSION_TAG}" "${IMAGE_TYPE}")
+          if [[ "${CHANNEL}" == "stable" ]]; then
+            TAGS+=("${IMAGE_TYPE}-stable")
+          fi
+          for tag in "${TAGS[@]}"; do
+            oras push \
+              --artifact-type application/vnd.manganite.disk.v1 \
+              "${DISK_REGISTRY}:${tag}" \
+              "dist/${BASE_NAME}.zst:application/zstd" \
+              "dist/${BASE_NAME}.zst.sha256:text/plain" \
+              "dist/${BASE_NAME}.zst.sig:text/plain"
+          done
 
   release:
-    name: Create GitHub Release
-    if: github.event_name == 'push'
-    needs: [version, disk]
+    name: Create GitHub release
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    needs: [version, build, disk]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write # Create the GitHub release and upload assets
 
+    env:
+      # Let gh resolve the repository from GH_REPO, not from a git checkout
+      GH_REPO: ${{ github.repository }}
+
     steps:
-      - name: Download release notes and disk parts
+      - name: Download release notes and SBOMs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
           gh run download "${RUN_ID}" -p 'release-notes' -D notes
-          gh run download "${RUN_ID}" -p 'disk-*' -D downloaded
-          mkdir -p upload
-          find downloaded -type f -exec mv {} upload/ \;
-          ls -lh upload notes
+          gh run download "${RUN_ID}" -p 'sbom-*' -D sboms || echo "No SBOM artifacts in this run"
+          ls -lh notes sboms 2>/dev/null || ls -lh notes
 
       # Draft first, so a failed upload never leaves a public empty release
       - name: Create draft release
@@ -491,6 +589,23 @@ jobs:
           TARGET_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+          DISK_REGISTRY="${IMAGE_REGISTRY,,}/manganite-disks"
+          cat >> notes/release-notes.md <<EOF
+
+          ## Disk images (GHCR)
+
+          Single reference per image - no parts to reassemble:
+
+          oras pull ${DISK_REGISTRY}:iso-${VERSION_TAG}             # AMD/Intel ISO
+          oras pull ${DISK_REGISTRY}:iso-nvidia-open-${VERSION_TAG} # NVIDIA ISO
+          oras pull ${DISK_REGISTRY}:qcow2-${VERSION_TAG}           # VM image
+          sha256sum -c manganite-x86_64.iso.zst.sha256
+          cosign verify-blob --key cosign.pub --signature manganite-x86_64.iso.zst.sig manganite-x86_64.iso.zst
+          zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
+
+          latest: every push. stable: release: commits. SBOMs: image-version.spdx.json.
+          EOF
+
           if gh release view "${VERSION_TAG}" >/dev/null 2>&1; then
             echo "Release ${VERSION_TAG} already exists, reusing it"
           elif [[ "${CHANNEL}" == "stable" ]]; then
@@ -507,15 +622,7 @@ jobs:
               --draft --prerelease
           fi
 
-      - name: Upload disk parts and checksums
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION_TAG: ${{ needs.version.outputs.version }}
-        run: |
-          set -euo pipefail
-          gh release upload "${VERSION_TAG}" upload/* notes/CHANGELOG.md --clobber
-
-      - name: Publish release
+      - name: Upload changelog and publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION_TAG: ${{ needs.version.outputs.version }}
@@ -523,6 +630,14 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          assets=(notes/CHANGELOG.md)
+          for f in sboms/sbom-*/sbom.json; do
+            [[ -e "${f}" ]] || continue
+            image_name="$(basename "$(dirname "${f}")" | sed 's/^sbom-//')"
+            cp "${f}" "${image_name}-${VERSION_TAG}.spdx.json"
+            assets+=("${image_name}-${VERSION_TAG}.spdx.json")
+          done
+          gh release upload "${VERSION_TAG}" "${assets[@]}" --clobber
           release_id=$(gh release view "${VERSION_TAG}" --json databaseId --jq .databaseId)
           if [[ "${CHANNEL}" == "stable" ]]; then
             gh api -X PATCH "repos/${REPO}/releases/${release_id}" \

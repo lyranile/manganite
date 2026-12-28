@@ -4,7 +4,7 @@ echo "::group:: ===$(basename "$0")==="
 
 set -eoux pipefail
 
-if [ "${NVIDIA_VARIANT:-open}" != "none" ]; then
+if [ "${NVIDIA_VARIANT:-none}" != "none" ]; then
 	dnf5 -y install --exclude='*.i686' /tmp/akmods-rpms/*.rpm
 	dnf5 -y install --exclude='*.i686' libva-nvidia-driver
 

@@ -4,7 +4,7 @@ This page is for contributors and maintainers.
 
 To install or use Manganite, see [Download](index.md) and [Install](install.md).
 
-## Building Locally
+## Build
 
 See the [Justfile](https://github.com/lyranile/manganite/blob/main/Justfile) for build recipes.
 
@@ -20,16 +20,16 @@ Published images are rechunked with Chunkah as a plain bootc image, smaller delt
 - **Intel/AMD** `just build` (default) - plain base image, no NVIDIA drivers.
 - **NVIDIA** `NVIDIA_VARIANT="open" just build` - layers the open NVIDIA akmods.
 
-## Disk Images
+## Disk
 
 Disk images are built automatically by the [`release.yml`](https://github.com/lyranile/manganite/blob/main/.github/workflows/release.yml) workflow - there is nothing to trigger by hand. Every push to `main` runs the full pipeline.
 
-Channels:
+Channels (canonical table: [Download](index.md#channels)):
 
-- **Latest Images** - Dev images pushed from every commit to master.
-- **Stable Images** - Production tested images from release commits.
+- **Latest** - every push cuts a `vX.Y.0-dev.N` prerelease tag/release and moves the rolling `:latest`/`:iso` refs.
+- **Stable** - a `release:` commit cuts a `vX.Y.Z` stable release (GitHub `latest`), moves `:stable`/`-stable` refs, and tags the commit.
 
-## Repository Contents
+## Repository
 
 - [Containerfile](https://github.com/lyranile/manganite/blob/main/Containerfile) - image build entrypoint.
 

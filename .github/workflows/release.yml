@@ -218,15 +218,6 @@ jobs:
             echo "PRIMARY_TAG=${VERSION_TAG}"
           } >> "$GITHUB_ENV"
 
-      # Cache podman/container storage so unchanged layers aren't rebuilt
-      - name: Restore build cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.local/share/containers
-          key: podman-${{ runner.os }}-${{ hashFiles('Containerfile','Justfile','build_files/**','system_files/**') }}
-          restore-keys: |
-            podman-${{ runner.os }}-
-
       # This actually builds the container image
       - name: Build image
         id: build-image
@@ -308,8 +299,8 @@ jobs:
 
           echo "digest=${digest}" >> $GITHUB_OUTPUT
 
-      # SBOM is scanned from the pushed registry image (Bluefin inline style):
-      # no rootfs export, and it covers the chunked image actually published
+      # SBOM scans the local (chunked) image that was just pushed: syft pulling
+      # it back from the registry never finished within the step timeout.
       - name: Set up Syft
         id: setup-syft
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
@@ -320,13 +311,17 @@ jobs:
       - name: Generate SBOM
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         id: generate-sbom
-        timeout-minutes: 8
+        timeout-minutes: 15
         continue-on-error: true
         env:
           SYFT_CMD: ${{ steps.setup-syft.outputs.cmd }}
         run: |
           export PATH="$(dirname "${SYFT_CMD}"):$PATH"
-          just gen-sbom-registry "${IMAGE_REGISTRY}/${IMAGE_NAME}" "${PRIMARY_TAG}"
+          just gen-sbom "${IMAGE_NAME}" "${PRIMARY_TAG}"
+
+      - name: Warn if SBOM failed
+        if: steps.generate-sbom.outcome == 'failure'
+        run: echo "::warning title=SBOM missing::SBOM generation failed or timed out; release will ship without sbom_out/${IMAGE_NAME}/sbom.json"
 
       # This section is optional and only needs to be enabled if you plan on distributing
       # your project for others to consume. You will need to create a public and private key
@@ -603,7 +598,11 @@ jobs:
           cosign verify-blob --key cosign.pub --signature manganite-x86_64.iso.zst.sig manganite-x86_64.iso.zst
           zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
 
-          latest: every push. stable: release: commits. SBOMs: image-version.spdx.json.
+          latest: every push. stable: \`release:\` commits. SBOMs: image-version.spdx.json.
+
+          Container images: ${IMAGE_REGISTRY}/manganite:latest · ${IMAGE_REGISTRY}/manganite:stable (same for -nvidia-open).
+          All latest/stable references: https://lyranile.github.io/manganite/#download
+          Releases: https://github.com/lyranile/manganite/releases · latest stable: https://github.com/lyranile/manganite/releases/latest
           EOF
 
           if gh release view "${VERSION_TAG}" >/dev/null 2>&1; then
@@ -641,9 +640,9 @@ jobs:
           release_id=$(gh release view "${VERSION_TAG}" --json databaseId --jq .databaseId)
           if [[ "${CHANNEL}" == "stable" ]]; then
             gh api -X PATCH "repos/${REPO}/releases/${release_id}" \
-              -f draft=false -f make_latest=true
+              -F draft=false -F make_latest=true
           else
             gh api -X PATCH "repos/${REPO}/releases/${release_id}" \
-              -f draft=false -f make_latest=false
+              -F draft=false -F make_latest=false
           fi
           gh release view "${VERSION_TAG}" --json tagName,url,isPrerelease --jq .

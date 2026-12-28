@@ -4,6 +4,7 @@ echo "::group:: ===$(basename "$0")==="
 
 set -eoux pipefail
 
+# Bake Brewfile into the tarball extracted on first boot.
 STAGE="/var/tmp/homebrew-build"
 PREFIX="${STAGE}/home/linuxbrew/.linuxbrew"
 BREWFILE="/usr/share/ublue-os/Brewfile"
@@ -22,6 +23,8 @@ if [[ -f "${BREWFILE}" && -f /usr/share/homebrew.tar.zst ]]; then
 		-cf /usr/share/homebrew.tar.zst.new -C "${STAGE}" home/linuxbrew/.linuxbrew
 	mv /usr/share/homebrew.tar.zst.new /usr/share/homebrew.tar.zst
 	du -sh /usr/share/homebrew.tar.zst
+	userdel brewbuilder || true
+	groupdel brewbuilder 2>/dev/null || true
 fi
 
 rm -rf "${STAGE}"

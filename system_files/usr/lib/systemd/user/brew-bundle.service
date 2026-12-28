@@ -12,7 +12,7 @@ Type=oneshot
 Slice=background.slice
 IOWeight=10
 ExecStartPre=-/usr/bin/nm-online -q -t 300
-ExecCondition=/usr/bin/bash -c '[[ "${USER}" != gdm* ]]'
+ExecCondition=/usr/bin/bash -c '[[ "${USER}" != gdm* && -w /home/linuxbrew/.linuxbrew ]]'
 ExecStart=/home/linuxbrew/.linuxbrew/bin/brew bundle --file=/usr/share/ublue-os/Brewfile
 TimeoutStartSec=1800
 RemainAfterExit=true

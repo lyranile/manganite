@@ -8,29 +8,15 @@ Your copy in `~/.config/umbriel/config.toml` (seeded) includes them, overrides p
 
 ## Homebrew
 
-Homebrew (via `ublue-os/brew`) is unpacked on first boot; use `brew` for CLI tools instead of `mise`.
-
-A default `Brewfile` is shipped at `/usr/share/ublue-os/Brewfile` - install or update it with:
+Use Homebrew `brew` for CLI tools instead of `mise` and other installers like `dnf`.
 
 ```sh
 brew bundle --file=/usr/share/ublue-os/Brewfile
 ```
 
-Bundled tools include:
-
-- fastfetch, eza, bat, fzf, ripgrep, zoxide, fd, bottom
-
-- duf, cava, rclone, podman-compose, trash-cli
-
-- starship, zinit
-
 ## Terminal
 
-Ghostty + Zsh (Zinit) + Starship. Editor: Micro.
-
-System config in `/etc` (image-updated). Personal overrides in `$HOME` (survive updates).
-
-Where things live:
+System config in `/etc` and update with the image, while personal overrides survive updates in `$HOME`:
 
 - **Environment, aliases, and tool init**
 
@@ -46,7 +32,7 @@ Where things live:
 
 - **Your overrides**
 
-  `~/.zshrc`, `~/.bashrc` (appended below the system sourcing)
+  `~/.zshrc`, `~/.bashrc`
 
 ## Commands
 

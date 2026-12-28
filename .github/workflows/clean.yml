@@ -23,6 +23,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           packages: manganite,manganite-nvidia-open,manganite-disks
           older-than: 90 days
+          exclude-tags: stable,iso-stable,iso-nvidia-open-stable,qcow2-stable
           delete-orphaned-images: true
           keep-n-tagged: 7
           keep-n-untagged: 7

@@ -6,7 +6,7 @@ ARG ENABLE_REPOS="terra"
 ARG NVIDIA_VARIANT="none" # open / none
 ARG KERNEL
 
-FROM ghcr.io/ublue-os/brew:latest AS brew
+FROM ghcr.io/ublue-os/brew@sha256:4f76d1863640cfadda2a9ac44a7617b44df2422f68e3c2309e6b212676307ff6 AS brew
 
 FROM scratch AS ctx
 COPY build_files /build_files

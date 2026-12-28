@@ -504,7 +504,11 @@ secureboot $target_image=image_name $tag=default_tag:
     set -eoux pipefail
     kernel_release=$(${PODMAN} inspect "${target_image}:${tag}" | jq -r '.[].Config.Labels["ostree.linux"]')
     TMP=$(${PODMAN} create "${target_image}:${tag}" bash)
-    ${PODMAN} cp "$TMP":/usr/lib/modules/"${kernel_release}"/vmlinuz /tmp/vmlinuz
+    KERNEL_IMG="$(${PODMAN} run --rm --entrypoint find "${target_image}:${tag}" /usr/lib/modules/"${kernel_release}" /usr/lib/kernel -name 'vmlinuz*' 2>/dev/null | head -n 1 || true)"
+    if [[ -z "${KERNEL_IMG}" ]]; then
+        KERNEL_IMG="$(${PODMAN} run --rm --entrypoint find "${target_image}:${tag}" /usr/lib/modules -name 'vmlinuz*' | head -n 1)"
+    fi
+    ${PODMAN} cp "$TMP":"${KERNEL_IMG}" /tmp/vmlinuz
     ${PODMAN} rm "$TMP"
     curl --retry 3 -Lo /tmp/akmods.der https://github.com/ublue-os/akmods/raw/main/certs/public_key.der
     openssl x509 -in /tmp/akmods.der -out /tmp/akmods.crt 2>/dev/null || true
@@ -514,7 +518,7 @@ secureboot $target_image=image_name $tag=default_tag:
         ${PODMAN} run -dt --entrypoint /bin/sh \
             --volume /tmp/vmlinuz:/tmp/vmlinuz:z \
             --volume /tmp/akmods.crt:/tmp/akmods.crt:z \
-            --name "${temp_name}" docker.io/library/alpine:edge
+            --name "${temp_name}" docker.io/library/alpine:edge@sha256:2dea97a48e36f00d50cb2bb9dda99384da355affd1e2041e85dcf20321d9cc83
         ${PODMAN} exec "${temp_name}" apk add sbsigntool >/dev/null
         CMD="${PODMAN} exec ${temp_name} /usr/bin/sbverify"
     fi

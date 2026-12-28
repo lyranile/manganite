@@ -335,8 +335,6 @@ jobs:
           subject-digest: ${{ steps.push-image.outputs.digest }}
           push-to-registry: true
 
-      # Disk images for this variant, built from the just-pushed image with the
-      # same bootc-image-builder invocation as the previous build-disk workflow
       - name: Build disk images
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:

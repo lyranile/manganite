@@ -244,7 +244,7 @@ jobs:
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           # be careful when upgrading major versions
-          cosign-release: "v3.1.2"
+          cosign-release: "v3.1.7"
 
       # Pull and verify the pinned Chunkah image's keyless signature before running it
       - name: Verify Chunkah
@@ -279,6 +279,13 @@ jobs:
             "${IMAGE_NAME}" \
             "${PRIMARY_TAG}"
 
+      - name: Secureboot Check
+        id: secureboot
+        run: |
+          just secureboot \
+            "${IMAGE_NAME}" \
+            "${PRIMARY_TAG}"
+
       - name: Tag image
         id: tag-images
         env:
@@ -307,6 +314,8 @@ jobs:
         run: |
           set -euox pipefail
           for tag in ${ALIAS_TAGS}; do
+            podman push --digestfile=/tmp/digestfile "${IMAGE_NAME}:${tag}" "${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}"
+            # Push twice to workaround https://github.com/containers/podman/issues/27796
             podman push --digestfile=/tmp/digestfile "${IMAGE_NAME}:${tag}" "${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}"
           done
 
@@ -413,7 +422,7 @@ jobs:
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           # be careful when upgrading major versions
-          cosign-release: "v3.1.2"
+          cosign-release: "v3.1.7"
 
       # Same bootc-image-builder invocation as the previous build-disk workflow
       - name: Build disk image

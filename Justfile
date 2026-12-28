@@ -514,7 +514,7 @@ secureboot $target_image=image_name $tag=default_tag:
         ${PODMAN} run -dt --entrypoint /bin/sh \
             --volume /tmp/vmlinuz:/tmp/vmlinuz:z \
             --volume /tmp/akmods.crt:/tmp/akmods.crt:z \
-            --name "${temp_name}" docker.io/library/alpine:edge
+            --name "${temp_name}" docker.io/library/alpine:edge@sha256:2dea97a48e36f00d50cb2bb9dda99384da355affd1e2041e85dcf20321d9cc83
         ${PODMAN} exec "${temp_name}" apk add sbsigntool >/dev/null
         CMD="${PODMAN} exec ${temp_name} /usr/bin/sbverify"
     fi

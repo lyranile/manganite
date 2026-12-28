@@ -181,8 +181,6 @@ jobs:
             "${IMAGE_NAME}" \
             "${PRIMARY_TAG}"
 
-      # Generate tags before rechunk: rechunk writes chunkah-manifest.json,
-      # which dirties the tree and makes generate-build-tags drop its SHA tags
       - name: Generate build tags
         id: gen-build-tags
         env:

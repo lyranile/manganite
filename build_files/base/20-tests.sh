@@ -38,6 +38,7 @@ test -f /etc/profile.d/defaults.d/aliases.sh
 test -f /etc/profile.d/defaults.d/hooks.sh
 grep -q "zshrc.d/plugins.zsh" /etc/skel/.zshrc
 test -f /usr/share/homebrew.tar.zst
+grep -q "/Cellar/eza/" < <(tar --zstd -tf /usr/share/homebrew.tar.zst)
 test -f /etc/skel/.config/umbriel/config.toml
 test -x /usr/libexec/gtk3-theme-sync
 test "$(gsettings get org.gnome.desktop.interface gtk-theme)" = "'adw-gtk3'"

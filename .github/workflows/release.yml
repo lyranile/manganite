@@ -559,7 +559,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          gh run download "${RUN_ID}" -p 'release-notes' -D notes
+          gh run download "${RUN_ID}" -n 'release-notes' -D notes
           ls -lh notes
 
       - name: Create release

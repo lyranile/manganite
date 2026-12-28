@@ -10,7 +10,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/lyranile/manganite/badge)](https://scorecard.dev/viewer/?uri=github.com/lyranile/manganite)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-A minimal, cloud-native desktop operating system built on the [Universal Blue](https://universal-blue.org/) [base-main](https://github.com/ublue-os/main) image. It layers the [Umbriel](https://noctalia.dev/umbriel) Wayland compositor (nightly, from Terra) and the [Noctalia](https://noctalia.dev/) shell on top of a desktop-free Fedora base, giving you a tiling desktop with near-zero maintenance — comfortable Super-key shortcuts for launching, workspaces and window movement (press Mod+Shift+F1 anytime for the cheatsheet), plus a precise flat-acceleration mouse, tap-to-click touchpad and wheel-based window switching.
+Manganite is a minimal desktop for people who want a reliable, hassle-free tiling setup. Built on Universal Blue's base-main image, it layers the Umbriel compositor and Noctalia shell onto a clean Fedora base. Zero maintenance included.
 
 ![Manganite launcher](./docs/assets/launcher.png)
 
@@ -18,9 +18,9 @@ A minimal, cloud-native desktop operating system built on the [Universal Blue](h
 
 **Packages:**
 
-- AMD/Intel: [`ghcr.io/lyranile/manganite:latest`](https://github.com/lyranile/manganite/pkgs/container/manganite)
-- Nvidia: [`ghcr.io/lyranile/manganite-nvidia-open:latest`](https://github.com/lyranile/manganite/pkgs/container/manganite-nvidia-open)
-- Releases: [all releases](https://github.com/lyranile/manganite/releases) (dev prereleases + stable) · [latest stable](https://github.com/lyranile/manganite/releases/latest) - every latest/stable reference is tabled in the [docs](https://lyranile.github.io/manganite/#channels)
+- Latest stable: https://github.com/lyranile/manganite/releases/latest
+- All releases incl. dev prereleases: https://github.com/lyranile/manganite/releases
+- Packages: [manganite](https://github.com/lyranile/manganite/pkgs/container/manganite) and [manganite-nvidia-open](https://github.com/lyranile/manganite/pkgs/container/manganite-nvidia-open)
 
 ## Mission
 
@@ -33,15 +33,27 @@ Manganite's mission is to provide a small, reliable, and hackable desktop operat
 
 ## Download
 
-One GHCR reference per image - no parts to reassemble:
+One GHCR reference per image - no parts to reassemble. Stable:
+
+**AMD/Intel ISO**
 
 ```bash
-oras pull ghcr.io/lyranile/manganite-disks:iso-stable             # AMD/Intel ISO
-oras pull ghcr.io/lyranile/manganite-disks:iso-nvidia-open-stable # NVIDIA ISO
-oras pull ghcr.io/lyranile/manganite-disks:qcow2-stable           # VM image
+oras pull ghcr.io/lyranile/manganite-disks:iso-stable
 ```
 
-Verify and decompress:
+**NVIDIA ISO**
+
+```bash
+oras pull ghcr.io/lyranile/manganite-disks:iso-nvidia-open-stable
+```
+
+**VM image**
+
+```bash
+oras pull ghcr.io/lyranile/manganite-disks:qcow2-stable
+```
+
+**Verify and decompress**
 
 ```bash
 sha256sum -c manganite-x86_64.iso.zst.sha256
@@ -49,9 +61,7 @@ cosign verify-blob --key cosign.pub --signature manganite-x86_64.iso.zst.sig man
 zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
 ```
 
-Rolling `:iso` follows the latest build; exact versions are pinned as `:iso-<version>`.
-
-`latest`: every push. `stable`: `release:` commits.
+Dev (`:latest`) and stable (`:stable`) references: https://lyranile.github.io/manganite/#channels
 
 ## Install
 

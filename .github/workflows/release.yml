@@ -421,7 +421,16 @@ jobs:
           # be careful when upgrading major versions
           cosign-release: "v3.1.7"
 
-      # Same bootc-image-builder invocation as the previous build-disk workflow
+      - name: Add swap for cosign signing
+        if: github.event_name != 'pull_request'
+        run: |
+          free -h
+          sudo fallocate -l 16G /var/swap-cosign-sign
+          sudo chmod 600 /var/swap-cosign-sign
+          sudo mkswap /var/swap-cosign-sign
+          sudo swapon /var/swap-cosign-sign
+          free -h
+
       - name: Build disk image
         env:
           IMAGE_TYPE: ${{ matrix.disk-type }}
@@ -508,8 +517,6 @@ jobs:
         run: |
           echo "$GH_TOKEN" | oras login ghcr.io -u "$GH_ACTOR" --password-stdin
 
-      # One GHCR reference per disk image: no parts, and no 2 GiB release-asset limit.
-      # Blobs are pushed once; extra tags are manifest-only.
       - name: Publish disk image to GHCR
         if: github.event_name != 'pull_request'
         env:

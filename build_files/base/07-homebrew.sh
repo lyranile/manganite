@@ -4,12 +4,6 @@ echo "::group:: ===$(basename "$0")==="
 
 set -eoux pipefail
 
-# Bake Brewfile into the tarball extracted on first boot.
-# Bottles are built for the canonical /home/linuxbrew/.linuxbrew prefix and
-# most cannot be relocated to a longer prefix, so stage at that exact path.
-# Staging under a temp prefix makes Homebrew build non-relocatable bottles
-# (perl, openssl@4, python@3.15, ...) from source, which needs a compiler
-# the image build does not have.
 STAGE="/var/tmp/homebrew-build"
 PREFIX="/home/linuxbrew/.linuxbrew"
 BREWFILE="/usr/share/ublue-os/Brewfile"

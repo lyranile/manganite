@@ -483,7 +483,7 @@ jobs:
           rm -f "dist/${BASE_NAME}"
           (cd dist && sha256sum "${BASE_NAME}.zst" > "${BASE_NAME}.zst.sha256")
           if [[ "${EVENT_NAME}" != "pull_request" ]]; then
-            cosign sign-blob -y --new-bundle-format=false --use-signing-config=false \
+            cosign sign-blob -y --new-bundle-format=false --use-signing-config=false --timeout 30m \
               --key env://COSIGN_PRIVATE_KEY \
               --output-signature "dist/${BASE_NAME}.zst.sig" \
               "dist/${BASE_NAME}.zst"

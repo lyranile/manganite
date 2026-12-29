@@ -10,7 +10,7 @@ BREWFILE="/usr/share/ublue-os/Brewfile"
 
 if [[ -f "${BREWFILE}" && -f /usr/share/homebrew.tar.zst ]]; then
 	id brewbuilder >/dev/null 2>&1 || useradd -M -d "${STAGE}/home/brewbuilder" -s /bin/bash brewbuilder
-	mkdir -p /home/linuxbrew "${STAGE}/home/brewbuilder"
+	mkdir -p /var/home/linuxbrew "${STAGE}/home/brewbuilder"
 	tar --zstd -xf /usr/share/homebrew.tar.zst -C /
 	chown -R brewbuilder:brewbuilder /home/linuxbrew "${STAGE}/home"
 	runuser -u brewbuilder -- env \
@@ -27,5 +27,6 @@ if [[ -f "${BREWFILE}" && -f /usr/share/homebrew.tar.zst ]]; then
 fi
 
 rm -rf "${STAGE}" /home/linuxbrew
+rmdir /var/home 2>/dev/null || true
 
 echo "::endgroup::"

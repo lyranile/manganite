@@ -31,10 +31,10 @@ flatpak install --installation="${INSTALLATION}" -y --noninteractive flathub \
 	org.gtk.Gtk3theme.adw-gtk3//3.22 \
 	org.gtk.Gtk3theme.adw-gtk3-dark//3.22
 
-FC=/etc/selinux/targeted/contexts/files/file_contexts
-if [[ -f "${FC}" ]]; then
-	printf '/usr/share/flatpak/installations/builtin(/.*)?\t\t\tsystem_u:object_r:usr_t:s0\n' >>"${FC}"
-	sefcontext_compile "${FC}" || true
+FILE_CONTEXTS=/etc/selinux/targeted/contexts/files/file_contexts
+if [[ -f "${FILE_CONTEXTS}" ]]; then
+	printf '/usr/share/flatpak/installations/builtin(/.*)?\t\t\tsystem_u:object_r:usr_t:s0\n' >>"${FILE_CONTEXTS}"
+	sefcontext_compile "${FILE_CONTEXTS}" || true
 fi
 
 echo "::endgroup::"

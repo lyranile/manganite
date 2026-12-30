@@ -477,8 +477,7 @@ jobs:
             --type "${BIB_TYPE}" \
             --rootfs btrfs \
             --use-librepo=True \
-            "${PUBLISHED_IMAGE}" >bib.log 2>&1 || { tail -n 100 bib.log; exit 1; }
-          grep -v "setfiles: conflicting specifications" bib.log || true
+            "${PUBLISHED_IMAGE}"
           sudo chown -R "$(id -u):$(id -g)" output
 
           case "${IMAGE_TYPE}" in

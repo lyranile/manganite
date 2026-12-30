@@ -6,7 +6,15 @@ set -eoux pipefail
 
 INSTALLATION=builtin
 
-flatpak remote-add --installation="${INSTALLATION}" --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+retry_installation() {
+	for _ in 1 2 3; do
+		"$@" && return 0
+		sleep 10
+	done
+	return 1
+}
+
+retry_installation flatpak remote-add --installation="${INSTALLATION}" --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
 APPS=(
 	com.github.tchx84.Flatseal
@@ -25,9 +33,9 @@ APPS=(
 	org.mozilla.firefox
 )
 
-flatpak install --installation="${INSTALLATION}" -y --noninteractive flathub "${APPS[@]}"
+retry_installation flatpak install --installation="${INSTALLATION}" -y --noninteractive flathub "${APPS[@]}"
 
-flatpak install --installation="${INSTALLATION}" -y --noninteractive flathub \
+retry_installation flatpak install --installation="${INSTALLATION}" -y --noninteractive flathub \
 	org.gtk.Gtk3theme.adw-gtk3//3.22 \
 	org.gtk.Gtk3theme.adw-gtk3-dark//3.22
 

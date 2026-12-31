@@ -15,9 +15,9 @@
 ### Workspaces
 
 - `Super+1…9` - Go to workspace
-- `Super+Shift+1…9` - Window → workspace
+- `Super+Shift+1…9` - Move window to a workspace
 - `Super+Arrows`, `Super+HJKL` - Focus window
-- `Super+Ctrl+Arrows` - Window → other monitor
+- `Super+Ctrl+Arrows` - Move window to other monitor
 
 ### Windows
 
@@ -35,15 +35,16 @@
 - `Super+X` - Session menu
 - `Super+Shift+F1` - Keybind cheatsheet
 - `Print` / `Shift+Print` - Screenshot region / full screen
+- `Ctrl+Space` - Next keyboard layout
 
 ![Launcher](assets/launcher.png)
 
 ## Panels
 
-- `Super+A` - Control Center: Wi-Fi, Bluetooth, brightness, audio
+- `Super+A` - Control Center
 - `Super+N` - Notifications
 - `Super+V` - Clipboard history
-- `Super+X` - Session: lock, logout, reboot, shutdown
+- `Super+X` - Session
 
 ## Mouse
 

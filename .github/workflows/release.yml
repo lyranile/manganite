@@ -205,7 +205,7 @@ jobs:
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 #v4.0.0
         with:
-          just-version: "1.59.0"
+          just-version: "1.60.0"
 
       - name: Check just syntax
         run: |
@@ -499,7 +499,7 @@ jobs:
 
           rm -rf dist && mkdir dist
           mv "${SRC}" "dist/${BASE_NAME}"
-          zstd -T0 -19 -q "dist/${BASE_NAME}"
+          zstd -T0 -3 -q "dist/${BASE_NAME}"
           rm -f "dist/${BASE_NAME}"
           (cd dist && sha256sum "${BASE_NAME}.zst" > "${BASE_NAME}.zst.sha256")
           if [[ "${EVENT_NAME}" != "pull_request" ]]; then
@@ -601,13 +601,18 @@ jobs:
       contents: read # Download the previous release's SBOM asset
 
     steps:
-      - name: Checkout upstream SBOM diff tool
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          repository: projectbluefin/actions
-          ref: d30de6681b419e9af68bd7d033198963f6d9c2d3 # v1
-          path: upstream-actions
           persist-credentials: false
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 #v4.0.0
+        with:
+          just-version: "1.60.0"
+
+      - name: Install envsubst
+        run: command -v envsubst || { sudo apt-get update && sudo apt-get install -y gettext-base; }
 
       - name: Download current SBOM
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -615,57 +620,21 @@ jobs:
           name: sbom-manganite
           path: sbom
 
-      - name: Diff SBOMs and render package changes
+      - name: Download previous SBOM
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PREVIOUS_VERSION: ${{ needs.version.outputs.previous_version }}
         run: |
           set -euo pipefail
-          cat > _notable.json <<'JSON'
-          [
-            {"sbom_name": "kernel-core", "label": "Kernel"},
-            {"sbom_name": "mesa-libGL", "label": "Mesa"},
-            {"sbom_name": "umbriel-nightly", "label": "Umbriel"},
-            {"sbom_name": "noctalia", "label": "Noctalia"},
-            {"sbom_name": "podman", "label": "Podman"},
-            {"sbom_name": "bootc", "label": "Bootc"},
-            {"sbom_name": "flatpak", "label": "Flatpak"},
-            {"sbom_name": "ostree", "label": "OSTree"},
-            {"sbom_name": "rpm-ostree", "label": "RPM-OSTree"}
-          ]
-          JSON
-
-          PREV_ARG=()
           if [[ -n "${PREVIOUS_VERSION}" ]] && gh release download "${PREVIOUS_VERSION}" --pattern "*.spdx.json" --dir sbom-prev 2>/dev/null; then
-            PREV_ARG=(--previous "$(ls sbom-prev/*.spdx.json | head -n 1)")
+            echo "PREV_SBOM=$(ls sbom-prev/*.spdx.json | head -n 1)" >> "$GITHUB_ENV"
           else
             echo "::warning::No previous SBOM for ${PREVIOUS_VERSION:-<none>} - rendering without a baseline"
+            echo "PREV_SBOM=sbom/sbom.json" >> "$GITHUB_ENV"
           fi
 
-          python3 upstream-actions/bootc-build/create-release/scripts/sbom_diff.py \
-            --current sbom/sbom.json \
-            "${PREV_ARG[@]}" \
-            --notable-packages _notable.json \
-            --output _versions.json
-
-          {
-            echo "### Key components"
-            echo
-            echo "| Component | Version | Change |"
-            echo "|---|---|---|"
-            jq -r '.notable[] | "| **\(.name)** | `\(.version)` | \(if .changed then "`\(.prev)` → `\(.version)`" else "" end) |"' _versions.json
-            echo
-            jq -r 'if .has_prev then "> **\(.diff.changed_count) updated**, **\(.diff.added_count) added**, **\(.diff.removed_count) removed** since the previous release. **\(.total_packages) packages** total." else "> **\(.total_packages) packages** in this image. No previous release baseline." end' _versions.json
-            echo
-            jq -r '
-              if (.diff.changed_count + .diff.added_count + .diff.removed_count) > 0 then
-                "### Package changes\n" +
-                (if .diff.changed_count > 0 then "<details>\n<summary>↑ \(.diff.changed_count) updated packages</summary>\n\n| Package | From | To |\n|---|---|---|\n" + ([.diff.changed[] | "| `\(.name)` | `\(.prev)` | `\(.curr)` |"] | join("\n")) + "\n\n</details>\n" else "" end) +
-                (if .diff.added_count > 0 then "<details>\n<summary>+ \(.diff.added_count) added packages</summary>\n\n| Package | Version |\n|---|---|\n" + ([.diff.added[] | "| `\(.name)` | `\(.version)` |"] | join("\n")) + "\n\n</details>\n" else "" end) +
-                (if .diff.removed_count > 0 then "<details>\n<summary>− \(.diff.removed_count) removed packages</summary>\n\n| Package | Last version |\n|---|---|\n" + ([.diff.removed[] | "| `\(.name)` | `\(.version)` |"] | join("\n")) + "\n\n</details>\n" else "" end)
-              else "" end' _versions.json
-          } > package-changes.md
-          cat package-changes.md
+      - name: Render key components
+        run: just pkgdiff sbom/sbom.json "${PREV_SBOM}" package-changes.md
 
       - name: Upload package changelog
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -684,10 +653,19 @@ jobs:
       contents: write # Create the GitHub release and upload assets
 
     env:
-      # Let gh resolve the repository from GH_REPO, not from a git checkout
       GH_REPO: ${{ github.repository }}
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 #v4.0.0
+        with:
+          just-version: "1.60.0"
+
       - name: Download release notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -702,62 +680,7 @@ jobs:
       - name: Create release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION_TAG: ${{ needs.version.outputs.version }}
-          CHANNEL: ${{ needs.version.outputs.channel }}
-          TARGET_SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          DISK_REGISTRY="${IMAGE_REGISTRY,,}/manganite-disks"
-          STREAM_TAG="latest"
-          [[ "${CHANNEL}" == "stable" ]] && STREAM_TAG="stable"
-          cat notes/package-changes.md >> notes/release-notes.md
-          cat >> notes/release-notes.md <<EOF
-
-          ### Download
-
-          - [⬇ AMD/Intel ISO](https://dl.manganite.dev/${VERSION_TAG}/manganite-x86_64.iso.zst)
-          - [⬇ NVIDIA ISO](https://dl.manganite.dev/${VERSION_TAG}/manganite-nvidia-open-x86_64.iso.zst)
-
-          Latest stable: https://dl.manganite.dev/manganite-x86_64.iso.zst (substitute the filename above).
-          Verify/unpack steps: https://lyranile.github.io/manganite/download#verify-and-unpack
-          Container images (for rebasing): ${IMAGE_REGISTRY}/manganite:latest · ${IMAGE_REGISTRY}/manganite:stable (also -nvidia-open).
-
-          Or pull the same images pinned to this release with ORAS:
-
-          oras pull ${DISK_REGISTRY}:iso-${VERSION_TAG}             # AMD/Intel ISO
-          oras pull ${DISK_REGISTRY}:iso-nvidia-open-${VERSION_TAG} # NVIDIA ISO
-
-          ### How to rebase
-
-          For current users, type the following to rebase to this version:
-          \`\`\`bash
-          # AMD/Intel
-          sudo bootc switch --enforce-container-sigpolicy ${IMAGE_REGISTRY,,}/manganite:${STREAM_TAG}
-          # NVIDIA
-          sudo bootc switch --enforce-container-sigpolicy ${IMAGE_REGISTRY,,}/manganite-nvidia-open:${STREAM_TAG}
-          # Pin this exact version by replacing the tag with ${VERSION_TAG}
-          \`\`\`
-
-          ### Documentation
-
-          Be sure to read the [documentation](https://lyranile.github.io/manganite/) for more information on how to use your cloud native system.
-          EOF
-
-          if gh release view "${VERSION_TAG}" >/dev/null 2>&1; then
-            echo "Release ${VERSION_TAG} already exists, reusing it"
-          elif [[ "${CHANNEL}" == "stable" ]]; then
-            gh release create "${VERSION_TAG}" \
-              --target "${TARGET_SHA}" \
-              --title "Manganite ${VERSION_TAG}" \
-              --notes-file notes/release-notes.md \
-              --latest
-          else
-            gh release create "${VERSION_TAG}" \
-              --target "${TARGET_SHA}" \
-              --title "Manganite ${VERSION_TAG}" \
-              --notes-file notes/release-notes.md \
-              --prerelease
-          fi
+        run: just create-release "${{ needs.version.outputs.version }}" "${{ needs.version.outputs.channel }}" "${{ github.sha }}"
 
       - name: Upload changelog and SBOM
         env:

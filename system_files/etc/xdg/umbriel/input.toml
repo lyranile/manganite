@@ -1,6 +1,5 @@
 [input.keyboard]
 numlock_toggle = true
-layout = "us"
 repeat_rate = 40
 repeat_delay = 300
 
@@ -84,6 +83,7 @@ accel_profile = "flat"
 "Mod+Ctrl+Down" = "window-move-or-output-down"
 "Alt+Tab" = "spawn noctalia msg window-switcher hold"
 "Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse"
+"Ctrl+Space" = { action = "keyboard-layout-next", repeat = false }
 
 "Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
 "Shift+Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }

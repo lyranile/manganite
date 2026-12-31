@@ -37,7 +37,7 @@ R2 egress is free; storage for the current stable files is a few tenths of a dol
 
 Channels (user-facing downloads: [Download](download.md)):
 
-- **Latest** - every push cuts a `vX.Y.0-dev.N` prerelease tag/release and moves the rolling `:latest`, `:iso`, `:iso-nvidia-open`, and `:qcow2` refs.
+- **Latest** - every push cuts a `vX.Y.0-dev.N` prerelease tag/release and moves the rolling `:latest`, `:iso`, and `:iso-nvidia-open` refs.
 - **Stable** - a `release:` commit cuts a `vX.Y.Z` stable release (GitHub `latest`), moves the `:stable`/`-stable` aliases, and tags the commit. Until the first stable release, the `-stable` disk refs do not exist - use the rolling or pinned (`:iso-vX.Y.Z`) refs above.
 
 ## Repository
@@ -46,7 +46,7 @@ Channels (user-facing downloads: [Download](download.md)):
 - [tools/chunkah/Dockerfile](https://github.com/lyranile/manganite/blob/main/tools/chunkah/Dockerfile) - digest-pinned Chunkah image.
 - [build_files/](https://github.com/lyranile/manganite/tree/main/build_files) - build scripts (shared + base).
 - [system_files/](https://github.com/lyranile/manganite/tree/main/system_files) - files overlaid onto the image.
-- [disk_config/](https://github.com/lyranile/manganite/tree/main/disk_config) - bootc-image-builder configs for ISO/qcow2/raw.
+- [disk_config/](https://github.com/lyranile/manganite/tree/main/disk_config) - bootc-image-builder configs for ISO/raw.
 - [Justfile](https://github.com/lyranile/manganite/blob/main/Justfile) - local build/run recipes.
 - [docs/](https://github.com/lyranile/manganite/tree/main/docs) - this documentation (mdBook).
 

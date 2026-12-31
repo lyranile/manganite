@@ -31,11 +31,10 @@ Official downloads - pick your GPU, one file per link:
 
 - **[AMD/Intel ISO](https://dl.manganite.dev/manganite-x86_64.iso.zst)**
 - **[NVIDIA ISO](https://dl.manganite.dev/manganite-nvidia-open-x86_64.iso.zst)**
-- **[VM Image](https://dl.manganite.dev/manganite-x86_64.qcow2.zst)**
 
 Verify/unpack steps and pinned versions: <https://lyranile.github.io/manganite/download> · [all releases](https://github.com/lyranile/manganite/releases).
 
-Or pull with ORAS: `oras pull ghcr.io/lyranile/manganite-disks:iso` (substitute `iso-nvidia-open` or `qcow2`).
+Or pull with ORAS: `oras pull ghcr.io/lyranile/manganite-disks:iso` (substitute `iso-nvidia-open`).
 
 ## Install
 
@@ -196,7 +195,7 @@ Disk images are built automatically by the [`release.yml`](https://github.com/ly
 - [tools/chunkah/Dockerfile](./tools/chunkah/Dockerfile) - digest-pinned Chunkah image.
 - [build_files/](./build_files/) - build scripts (shared + base).
 - [system_files/](./system_files/) - files overlaid onto the image.
-- [disk_config/](./disk_config/) - bootc-image-builder configs for ISO/qcow2/raw.
+- [disk_config/](./disk_config/) - bootc-image-builder configs for ISO/raw.
 - [Justfile](./Justfile) - local build/run recipes.
 - [docs/](./docs/) - documentation (mdBook), also at <https://lyranile.github.io/manganite/>
 

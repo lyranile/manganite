@@ -18,8 +18,8 @@ export SUDOIF := if `id -u` == "0" { "" } else { "sudo" }
 export vm_host := "127.0.0.1"
 export vm_port := "8006"
 export qemu_image := "docker.io/qemux/qemu"
-alias build-vm := build-qcow2
-alias rebuild-vm := rebuild-qcow2
+alias build-vm := build-installer-iso
+alias rebuild-vm := rebuild-iso
 alias build-iso := build-installer-iso
 
 [private]
@@ -287,10 +287,6 @@ _build-bib $target_image $tag $type $config: (_rootful_load_image target_image t
 # Build the container image, then create a bootable disk image via BIB
 _rebuild-bib $target_image $tag $type $config: (build target_image tag) && (_build-bib target_image tag type config)
 
-# Build a QCOW2 virtual machine image
-[group('Build Virtual Machine Image')]
-build-qcow2 $target_image=("localhost/" + image_name) $tag=default_tag: && (_build-bib target_image tag "qcow2" "disk_config/disk.toml")
-
 # Build a RAW virtual machine image
 [group('Build Virtual Machine Image')]
 build-raw $target_image=("localhost/" + image_name) $tag=default_tag: && (_build-bib target_image tag "raw" "disk_config/disk.toml")
@@ -298,10 +294,6 @@ build-raw $target_image=("localhost/" + image_name) $tag=default_tag: && (_build
 # Build an installer ISO (legacy anaconda-iso, bootc-image-builder --type iso)
 [group('Build Virtual Machine Image')]
 build-installer-iso $target_image=("localhost/" + image_name) $tag=default_tag: && (_build-bib target_image tag "iso" "disk_config/iso.toml")
-
-# Rebuild a QCOW2 virtual machine image
-[group('Build Virtual Machine Image')]
-rebuild-qcow2 $target_image=("localhost/" + image_name) $tag=default_tag: && (_rebuild-bib target_image tag "qcow2" "disk_config/disk.toml")
 
 # Rebuild a RAW virtual machine image
 [group('Build Virtual Machine Image')]
@@ -358,10 +350,6 @@ _run $target_image $tag $type $config:
     (sleep 30 && xdg-open http://localhost:"$port") &
     podman run "${run_args[@]}"
 
-# Run a virtual machine from a QCOW2 image
-[group('Run Virtual Machine')]
-run-qcow2 $target_image=("localhost/" + image_name) $tag=default_tag: && (_run target_image tag "qcow2" "disk_config/disk.toml")
-
 # Run a virtual machine from a RAW image
 [group('Run Virtual Machine')]
 run-raw $target_image=("localhost/" + image_name) $tag=default_tag: && (_run target_image tag "raw" "disk_config/disk.toml")
@@ -389,7 +377,7 @@ run-iso $target_image=("localhost/" + image_name) $tag=default_tag:
 
 # Run a virtual machine using systemd-vmspawn
 [group('Run Virtual Machine')]
-spawn-vm rebuild="0" type="qcow2" ram="6G":
+spawn-vm rebuild="0" type="raw" ram="6G":
     #!/usr/bin/env bash
 
     set -euo pipefail

@@ -12,12 +12,6 @@ For installing on bare metal. See [Install](install.md) for writing it to USB an
 
 One file per link. See [Verify and unpack](#verify-and-unpack) to check and decompress it.
 
-## VM image
-
-Same system as a `qcow2`, for trying it in a VM:
-
-- **[VM image](https://dl.manganite.dev/manganite-x86_64.qcow2.zst)**
-
 ## Versions
 
 Links above serve the latest stable release. Every build also lives under
@@ -36,7 +30,7 @@ cosign verify-blob --key cosign.pub --signature manganite-x86_64.iso.zst.sha256.
 zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
 ```
 
-For NVIDIA, substitute `manganite-nvidia-open-x86_64.iso.zst`; for the VM, `.qcow2.zst`.
+For NVIDIA, substitute `manganite-nvidia-open-x86_64.iso.zst`.
 
 ## Or pull with ORAS
 
@@ -45,7 +39,6 @@ Prefer one command? The same files pull as a single ORAS artifact:
 ```sh
 oras pull ghcr.io/lyranile/manganite-disks:iso             # AMD/Intel ISO
 oras pull ghcr.io/lyranile/manganite-disks:iso-nvidia-open # NVIDIA ISO
-oras pull ghcr.io/lyranile/manganite-disks:qcow2           # VM image
 ```
 
 ## Already running a bootc system?

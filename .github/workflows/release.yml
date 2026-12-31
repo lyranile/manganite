@@ -418,7 +418,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        disk-type: ["qcow2", "iso", "iso-nvidia-open"]
+        disk-type: ["iso", "iso-nvidia-open"]
 
     permissions:
       contents: read
@@ -460,7 +460,6 @@ jobs:
           case "${IMAGE_TYPE}" in
             iso) CONFIG="./disk_config/iso.toml"; PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"; BIB_TYPE="iso"; BASE_NAME="manganite-x86_64.iso" ;;
             iso-nvidia-open) CONFIG="./disk_config/iso-nvidia-open.toml"; PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}-nvidia-open:${IMAGE_TAG}"; BIB_TYPE="iso"; BASE_NAME="manganite-nvidia-open-x86_64.iso" ;;
-            *) CONFIG="./disk_config/disk.toml"; PUBLISHED_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"; BIB_TYPE="${IMAGE_TYPE}"; BASE_NAME="manganite-x86_64.qcow2" ;;
           esac
 
           # Single source for the BIB pin: image-template.env (also used by local just recipes)
@@ -495,10 +494,7 @@ jobs:
             "${PUBLISHED_IMAGE}"
           sudo chown -R "$(id -u):$(id -g)" output
 
-          case "${IMAGE_TYPE}" in
-            qcow2) SRC=$(find output -name '*.qcow2' | head -n1) ;;
-            *) SRC=$(find output -name '*.iso' | head -n1) ;;
-          esac
+          SRC=$(find output -name '*.iso' | head -n1)
           : "${SRC:?bootc-image-builder produced no ${IMAGE_TYPE} output}"
 
           rm -rf dist && mkdir dist
@@ -545,7 +541,6 @@ jobs:
           case "${IMAGE_TYPE}" in
             iso) BASE_NAME="manganite-x86_64.iso" ;;
             iso-nvidia-open) BASE_NAME="manganite-nvidia-open-x86_64.iso" ;;
-            *) BASE_NAME="manganite-x86_64.qcow2" ;;
           esac
 
           TAGS=("${IMAGE_TYPE}-${VERSION_TAG}" "${IMAGE_TYPE}")
@@ -585,7 +580,6 @@ jobs:
           case "${IMAGE_TYPE}" in
             iso) BASE_NAME="manganite-x86_64.iso.zst" ;;
             iso-nvidia-open) BASE_NAME="manganite-nvidia-open-x86_64.iso.zst" ;;
-            *) BASE_NAME="manganite-x86_64.qcow2.zst" ;;
           esac
 
           for suffix in "" ".sha256" ".sha256.sig"; do
@@ -721,9 +715,8 @@ jobs:
 
           ### Download
 
-          - [AMD/Intel ISO](https://dl.manganite.dev/${VERSION_TAG}/manganite-x86_64.iso.zst)
-          - [NVIDIA ISO](https://dl.manganite.dev/${VERSION_TAG}/manganite-nvidia-open-x86_64.iso.zst)
-          - [VM image (qcow2)](https://dl.manganite.dev/${VERSION_TAG}/manganite-x86_64.qcow2.zst)
+          - [⬇ AMD/Intel ISO](https://dl.manganite.dev/${VERSION_TAG}/manganite-x86_64.iso.zst)
+          - [⬇ NVIDIA ISO](https://dl.manganite.dev/${VERSION_TAG}/manganite-nvidia-open-x86_64.iso.zst)
 
           Latest stable: https://dl.manganite.dev/manganite-x86_64.iso.zst (substitute the filename above).
           Verify/unpack steps: https://lyranile.github.io/manganite/download#verify-and-unpack
@@ -733,19 +726,17 @@ jobs:
 
           oras pull ${DISK_REGISTRY}:iso-${VERSION_TAG}             # AMD/Intel ISO
           oras pull ${DISK_REGISTRY}:iso-nvidia-open-${VERSION_TAG} # NVIDIA ISO
-          oras pull ${DISK_REGISTRY}:qcow2-${VERSION_TAG}           # VM image
 
           ### How to rebase
 
           For current users, type the following to rebase to this version:
-          # Get Image Name
-          IMAGE_NAME=\$(jq -r '.["image-name"]' < /usr/share/ublue-os/image-info.json)
-
-          # For this Stream
-          sudo bootc switch --enforce-container-sigpolicy ${IMAGE_REGISTRY,,}/\$IMAGE_NAME:${STREAM_TAG}
-
-          # For this Specific Image:
-          sudo bootc switch --enforce-container-sigpolicy ${IMAGE_REGISTRY,,}/\$IMAGE_NAME:${VERSION_TAG}
+          \`\`\`bash
+          # AMD/Intel
+          sudo bootc switch --enforce-container-sigpolicy ${IMAGE_REGISTRY,,}/manganite:${STREAM_TAG}
+          # NVIDIA
+          sudo bootc switch --enforce-container-sigpolicy ${IMAGE_REGISTRY,,}/manganite-nvidia-open:${STREAM_TAG}
+          # Pin this exact version by replacing the tag with ${VERSION_TAG}
+          \`\`\`
 
           ### Documentation
 

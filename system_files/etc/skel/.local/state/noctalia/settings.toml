@@ -22,7 +22,7 @@ enabled = true
 position = "bottom"
 auto_hide = true
 magnification = false
-pinned = ["com.mitchellh.ghostty", "org.mozilla.firefox", "org.gnome.Nautilus"]
+pinned = ["com.mitchellh.ghostty", "org.gnome.Epiphany", "dev.noctalia.luciole", "org.gnome.TextEditor"]
 reserve_space = false
 show_dots = true
 

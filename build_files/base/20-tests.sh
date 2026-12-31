@@ -45,9 +45,9 @@ test "$(gsettings get org.gnome.desktop.interface gtk-theme)" = "'adw-gtk3'"
 test "$(gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark'"
 test -f /etc/flatpak/installations.d/builtin.conf
 test -f /usr/share/flatpak/remotes.d/flathub.flatpakrepo
-test -d /usr/share/flatpak/installations/builtin/app/org.mozilla.firefox
+test -d /usr/share/flatpak/installations/builtin/app/org.gnome.Epiphany
 baked_apps="$(flatpak list --installation=builtin --app --columns=application)"
-grep -qx org.mozilla.firefox <<<"${baked_apps}"
+grep -qx org.gnome.Epiphany <<<"${baked_apps}"
 grep -qx io.github.kolunmi.Bazaar <<<"${baked_apps}"
 if systemctl is-enabled flatpak-preinstall.service >/dev/null 2>&1; then
 	echo "flatpak-preinstall.service must stay disabled (apps are baked into the image)"

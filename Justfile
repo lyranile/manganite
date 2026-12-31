@@ -18,8 +18,8 @@ export SUDOIF := if `id -u` == "0" { "" } else { "sudo" }
 export vm_host := "127.0.0.1"
 export vm_port := "8006"
 export qemu_image := "docker.io/qemux/qemu"
-alias build-vm := build-qcow2
-alias rebuild-vm := rebuild-qcow2
+alias build-vm := build-installer-iso
+alias rebuild-vm := rebuild-iso
 alias build-iso := build-installer-iso
 
 [private]
@@ -30,9 +30,9 @@ default:
 [group('Just')]
 check:
     #!/usr/bin/env bash
-    find . -type f -name "*.just" | while read -r file; do
+    git ls-files --cached --others --exclude-standard -- '*.just' | while read -r file; do
     	echo "Checking syntax: $file"
-    	just --unstable --fmt --check -f $file
+    	just --unstable --fmt --check -f "$file"
     done
     echo "Checking syntax: Justfile"
     just --unstable --fmt --check -f Justfile
@@ -41,9 +41,9 @@ check:
 [group('Just')]
 fix:
     #!/usr/bin/env bash
-    find . -type f -name "*.just" | while read -r file; do
+    git ls-files --cached --others --exclude-standard -- '*.just' | while read -r file; do
     	echo "Checking syntax: $file"
-    	just --unstable --fmt -f $file
+    	just --unstable --fmt -f "$file"
     done
     echo "Checking syntax: Justfile"
     just --unstable --fmt -f Justfile || { exit 1; }
@@ -287,10 +287,6 @@ _build-bib $target_image $tag $type $config: (_rootful_load_image target_image t
 # Build the container image, then create a bootable disk image via BIB
 _rebuild-bib $target_image $tag $type $config: (build target_image tag) && (_build-bib target_image tag type config)
 
-# Build a QCOW2 virtual machine image
-[group('Build Virtual Machine Image')]
-build-qcow2 $target_image=("localhost/" + image_name) $tag=default_tag: && (_build-bib target_image tag "qcow2" "disk_config/disk.toml")
-
 # Build a RAW virtual machine image
 [group('Build Virtual Machine Image')]
 build-raw $target_image=("localhost/" + image_name) $tag=default_tag: && (_build-bib target_image tag "raw" "disk_config/disk.toml")
@@ -298,10 +294,6 @@ build-raw $target_image=("localhost/" + image_name) $tag=default_tag: && (_build
 # Build an installer ISO (legacy anaconda-iso, bootc-image-builder --type iso)
 [group('Build Virtual Machine Image')]
 build-installer-iso $target_image=("localhost/" + image_name) $tag=default_tag: && (_build-bib target_image tag "iso" "disk_config/iso.toml")
-
-# Rebuild a QCOW2 virtual machine image
-[group('Build Virtual Machine Image')]
-rebuild-qcow2 $target_image=("localhost/" + image_name) $tag=default_tag: && (_rebuild-bib target_image tag "qcow2" "disk_config/disk.toml")
 
 # Rebuild a RAW virtual machine image
 [group('Build Virtual Machine Image')]
@@ -358,10 +350,6 @@ _run $target_image $tag $type $config:
     (sleep 30 && xdg-open http://localhost:"$port") &
     podman run "${run_args[@]}"
 
-# Run a virtual machine from a QCOW2 image
-[group('Run Virtual Machine')]
-run-qcow2 $target_image=("localhost/" + image_name) $tag=default_tag: && (_run target_image tag "qcow2" "disk_config/disk.toml")
-
 # Run a virtual machine from a RAW image
 [group('Run Virtual Machine')]
 run-raw $target_image=("localhost/" + image_name) $tag=default_tag: && (_run target_image tag "raw" "disk_config/disk.toml")
@@ -389,7 +377,7 @@ run-iso $target_image=("localhost/" + image_name) $tag=default_tag:
 
 # Run a virtual machine using systemd-vmspawn
 [group('Run Virtual Machine')]
-spawn-vm rebuild="0" type="qcow2" ram="6G":
+spawn-vm rebuild="0" type="raw" ram="6G":
     #!/usr/bin/env bash
 
     set -euo pipefail
@@ -416,7 +404,7 @@ lint:
         echo "shellcheck could not be found. Please install it."
         exit 1
     fi
-    find . -iname "*.sh" -type f -exec shellcheck "{}" +
+    git ls-files --cached --others --exclude-standard -- '*.sh' | xargs -d '\n' -r shellcheck
 
 # Run shfmt on all Bash scripts
 format:
@@ -426,7 +414,7 @@ format:
         echo "shfmt could not be found. Please install it."
         exit 1
     fi
-    find . -iname "*.sh" -type f -exec shfmt --write "{}" ';'
+    git ls-files --cached --others --exclude-standard -- '*.sh' | xargs -d '\n' -r shfmt --write
 
 # Serve documentation locally
 [group('Docs')]
@@ -452,6 +440,37 @@ cliff:
         git-cliff --tag "${NEXT}" --output CHANGELOG.md
     fi
     echo "Changelog written to CHANGELOG.md"
+
+# Create the GitHub release from .github/templates/release-body.md (preview: CREATE_RELEASE_DRY_RUN=1)
+[group('Release')]
+create-release $version_tag $channel="dev" $target_sha="" $notes_dir="notes":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    registry="ghcr.io/{{ repo_organization }}"
+    disk_registry="${registry}/manganite-disks"
+    stream_tag="latest"
+    [[ "{{ channel }}" == "stable" ]] && stream_tag="stable"
+    target_sha="{{ target_sha }}"
+    [[ -n "${target_sha}" ]] || target_sha="$(git rev-parse HEAD)"
+    if ! command -v envsubst >/dev/null 2>&1; then
+        echo "::error::envsubst not found (install gettext); cannot render release body" >&2
+        exit 1
+    fi
+    body="{{ notes_dir }}/release-body.md"
+    VERSION_TAG="{{ version_tag }}" REGISTRY="${registry}" DISK_REGISTRY="${disk_registry}" STREAM_TAG="${stream_tag}" \
+    RELEASE_NOTES="$(cat "{{ notes_dir }}/release-notes.md")" PACKAGE_CHANGES="$(cat "{{ notes_dir }}/package-changes.md")" \
+        envsubst < .github/templates/release-body.md > "${body}"
+    if [[ "${CREATE_RELEASE_DRY_RUN:-0}" == "1" ]]; then
+        cat "${body}"
+        exit 0
+    fi
+    if gh release view "{{ version_tag }}" >/dev/null 2>&1; then
+        echo "Release {{ version_tag }} already exists, reusing it"
+    else
+        args=(--target "${target_sha}" --title "Manganite {{ version_tag }}" --notes-file "${body}")
+        if [[ "{{ channel }}" == "stable" ]]; then args+=(--latest); else args+=(--prerelease); fi
+        gh release create "{{ version_tag }}" "${args[@]}"
+    fi
 
 # Run Container
 [group('Utility')]
@@ -553,3 +572,46 @@ gen-sbom $target_image=image_name $tag=default_tag $syft_cmd="syft":
         echo "::error::SBOM was not produced at ${OUT_DIR}/sbom.json" >&2
         exit 1
     fi
+
+# Test-upload to Cloudflare R2 (same env as CI release.yml); no args uploads a tiny test object
+[group('Utility')]
+upload-r2 $file="" $dest="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! command -v rclone >/dev/null 2>&1; then
+        echo "::error::rclone not found; cannot upload to R2" >&2
+        exit 1
+    fi
+    : "${R2_BUCKET:?R2_BUCKET not set}"
+    : "${R2_ACCOUNT_ID:?R2_ACCOUNT_ID not set}"
+    : "${R2_ACCESS_KEY_ID:?R2_ACCESS_KEY_ID not set}"
+    : "${R2_SECRET_ACCESS_KEY:?R2_SECRET_ACCESS_KEY not set}"
+    export RCLONE_CONFIG_R2_TYPE=s3
+    export RCLONE_CONFIG_R2_PROVIDER=Cloudflare
+    export RCLONE_CONFIG_R2_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID}"
+    export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY}"
+    export RCLONE_CONFIG_R2_ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+    export RCLONE_CONFIG_R2_REGION=auto
+    TEST_FILE=""
+    if [[ -z "${file}" ]]; then
+        TEST_FILE="$(mktemp)"
+        trap 'rm -f "${TEST_FILE}"' EXIT
+        printf 'manganite r2 upload test %s\n' "$(date -u +%FT%TZ)" > "${TEST_FILE}"
+        file="${TEST_FILE}"
+        dest="${dest:-test/r2-upload-test.txt}"
+    fi
+    dest="${dest:-$(basename "${file}")}"
+    rclone copyto "${file}" "r2:${R2_BUCKET}/${dest}"
+    echo "Uploaded to r2:${R2_BUCKET}/${dest}"
+    if [[ -n "${R2_PUBLIC_URL:-}" ]]; then
+        echo "Public URL: ${R2_PUBLIC_URL}/${dest}"
+    fi
+
+# Render package changes from SBOMs (previous SBOM optional)
+[group('Utility')]
+pkgdiff $current="sbom_out/manganite/sbom.json" $previous="" $output="package-changes.md":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    ROWS="$(jq -s -r -f .github/templates/package-changes.jq "${current}" "${previous:-${current}}")" \
+    PACKAGE_COUNT="$(jq -r '.packages | length' "${current}")" \
+        envsubst < .github/templates/package-changes.md > "${output}"

@@ -66,27 +66,3 @@ if [ "$(command -v python3)" ]; then
 	alias pip='pip3'
 	alias venv='. .venv/bin/activate'
 fi
-
-# Flatpak
-if [ "$(command -v flatpak)" ]; then
-	flatpak_alias() {
-		if flatpak info "$2" >/dev/null 2>&1; then
-			eval "alias $1='flatpak run $2'"
-		fi
-	}
-	flatpak_alias flatseal com.github.tchx84.Flatseal
-	flatpak_alias bazaar io.github.kolunmi.Bazaar
-	flatpak_alias resources net.nokyan.Resources
-	flatpak_alias waterfox net.waterfox.waterfox
-	flatpak_alias baobab org.gnome.baobab
-	flatpak_alias calculator org.gnome.Calculator
-	flatpak_alias characters org.gnome.Characters
-	flatpak_alias clocks org.gnome.clocks
-	flatpak_alias decibels org.gnome.Decibels
-	flatpak_alias logs org.gnome.Logs
-	flatpak_alias loupe org.gnome.Loupe
-	flatpak_alias papers org.gnome.Papers
-	flatpak_alias showtime org.gnome.Showtime
-	flatpak_alias snapshot org.gnome.Snapshot
-	unset -f flatpak_alias
-fi

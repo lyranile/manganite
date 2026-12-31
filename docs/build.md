@@ -24,25 +24,30 @@ Published images are rechunked with Chunkah as a plain bootc image, smaller delt
 
 Disk images are built automatically by the [`release.yml`](https://github.com/lyranile/manganite/blob/main/.github/workflows/release.yml) workflow - there is nothing to trigger by hand. Every push to `main` runs the full pipeline.
 
-Channels (canonical table: [Download](index.md#channels)):
+### Cloudflare R2 setup (one-time)
 
-- **Latest** - every push cuts a `vX.Y.0-dev.N` prerelease tag/release and moves the rolling `:latest`/`:iso` refs.
-- **Stable** - a `release:` commit cuts a `vX.Y.Z` stable release (GitHub `latest`), moves `:stable`/`-stable` refs, and tags the commit.
+Uploads are skipped until configured (`vars.R2_BUCKET` empty). To enable:
+
+1. Create a Cloudflare R2 bucket (e.g. `manganite-downloads`) and enable public access.
+2. Attach a public domain to the bucket (Cloudflare custom domain, e.g. `dl.manganite.dev`) - or use the bucket's `pub-….r2.dev` URL.
+3. In repo settings, set variable `R2_BUCKET` to the bucket name and secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (R2 API token with Object Read & Write).
+4. Point the download links at the public domain: search `dl.manganite.dev` in `docs/download.md`, `README.md`, and `.github/workflows/release.yml`, and replace it (one-time, ~1 minute).
+
+R2 egress is free; storage for the current stable files is a few tenths of a dollar/month.
+
+Channels (user-facing downloads: [Download](download.md)):
+
+- **Latest** - every push cuts a `vX.Y.0-dev.N` prerelease tag/release and moves the rolling `:latest`, `:iso`, `:iso-nvidia-open`, and `:qcow2` refs.
+- **Stable** - a `release:` commit cuts a `vX.Y.Z` stable release (GitHub `latest`), moves the `:stable`/`-stable` aliases, and tags the commit. Until the first stable release, the `-stable` disk refs do not exist - use the rolling or pinned (`:iso-vX.Y.Z`) refs above.
 
 ## Repository
 
 - [Containerfile](https://github.com/lyranile/manganite/blob/main/Containerfile) - image build entrypoint.
-
 - [tools/chunkah/Dockerfile](https://github.com/lyranile/manganite/blob/main/tools/chunkah/Dockerfile) - digest-pinned Chunkah image.
-
 - [build_files/](https://github.com/lyranile/manganite/tree/main/build_files) - build scripts (shared + base).
-
 - [system_files/](https://github.com/lyranile/manganite/tree/main/system_files) - files overlaid onto the image.
-
 - [disk_config/](https://github.com/lyranile/manganite/tree/main/disk_config) - bootc-image-builder configs for ISO/qcow2/raw.
-
 - [Justfile](https://github.com/lyranile/manganite/blob/main/Justfile) - local build/run recipes.
-
 - [docs/](https://github.com/lyranile/manganite/tree/main/docs) - this documentation (mdBook).
 
 ## Community

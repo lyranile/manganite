@@ -81,6 +81,7 @@ jobs:
     outputs:
       channel: ${{ steps.version.outputs.channel }}
       version: ${{ steps.version.outputs.version }}
+      previous_version: ${{ steps.version.outputs.previous_version }}
 
     steps:
       - name: Checkout
@@ -114,6 +115,7 @@ jobs:
           if [[ "${EVENT_NAME}" == "pull_request" ]]; then
             echo "channel=dev" >> "$GITHUB_OUTPUT"
             echo "version=v0.0.0-pr-${PR_NUMBER}" >> "$GITHUB_OUTPUT"
+            echo "previous_version=" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -141,6 +143,15 @@ jobs:
             version="${version}.${RUN_ATTEMPT}"
           done
 
+          if [[ "${channel}" == "stable" ]]; then
+            previous_version="${last_stable}"
+          else
+            previous_version=$(git describe --tags --abbrev=0 HEAD~1 2>/dev/null | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+' || true)
+          fi
+          if [[ "${previous_version}" == "${version}" ]]; then
+            previous_version=""
+          fi
+
           if [[ -n "${last_stable}" ]]; then
             git-cliff --tag "${version}" "${last_stable}..HEAD" --output release-notes.md
           else
@@ -150,7 +161,8 @@ jobs:
 
           echo "channel=${channel}" >> "$GITHUB_OUTPUT"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
-          echo "channel=${channel} version=${version} last_stable=${last_stable:-none}"
+          echo "previous_version=${previous_version}" >> "$GITHUB_OUTPUT"
+          echo "channel=${channel} version=${version} previous=${previous_version:-none} last_stable=${last_stable:-none}"
 
       - name: Upload release notes
         if: github.event_name != 'pull_request'
@@ -178,6 +190,8 @@ jobs:
       packages: write # Push images to GHCR
       id-token: write # Signing and attestation via OIDC
       attestations: write # Build provenance attestation
+
+    environment: production
 
     steps:
       - name: Checkout
@@ -377,6 +391,15 @@ jobs:
         run: |
           cosign sign -y --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY ${IMAGE_REGISTRY}/${IMAGE_NAME}@${SBOM_DIGEST}
 
+      # Primary image's SBOM feeds the release-notes package diff (pkgdiff job)
+      - name: Upload SBOM artifact
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && matrix.image_suffix == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-manganite
+          path: sbom_out/${{ env.IMAGE_NAME }}/sbom.json
+          retention-days: 7
+
       - name: Attestation
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -402,6 +425,8 @@ jobs:
       packages: write # Pull the published image and push disk artifacts to GHCR
       id-token: write # Signing and attestation via OIDC
       attestations: write # Disk provenance attestation
+
+    environment: production
 
     steps:
       - name: Checkout
@@ -536,10 +561,129 @@ jobs:
               "dist/${BASE_NAME}.zst.sha256.sig:text/plain"
           done
 
+      - name: Install rclone
+        if: github.event_name != 'pull_request' && vars.R2_BUCKET != ''
+        uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
+        with:
+          tool: rclone
+
+      - name: Upload disk image to Cloudflare R2
+        if: github.event_name != 'pull_request' && vars.R2_BUCKET != ''
+        env:
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          RCLONE_CONFIG_R2_REGION: auto
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          IMAGE_TYPE: ${{ matrix.disk-type }}
+          VERSION_TAG: ${{ needs.version.outputs.version }}
+          CHANNEL: ${{ needs.version.outputs.channel }}
+        run: |
+          set -euo pipefail
+          case "${IMAGE_TYPE}" in
+            iso) BASE_NAME="manganite-x86_64.iso.zst" ;;
+            iso-nvidia-open) BASE_NAME="manganite-nvidia-open-x86_64.iso.zst" ;;
+            *) BASE_NAME="manganite-x86_64.qcow2.zst" ;;
+          esac
+
+          for suffix in "" ".sha256" ".sha256.sig"; do
+            rclone copyto "dist/${BASE_NAME}${suffix}" "r2:${R2_BUCKET}/${VERSION_TAG}/${BASE_NAME}${suffix}"
+          done
+          if [[ "${CHANNEL}" == "stable" ]]; then
+            for suffix in "" ".sha256" ".sha256.sig"; do
+              rclone copyto "dist/${BASE_NAME}${suffix}" "r2:${R2_BUCKET}/${BASE_NAME}${suffix}"
+            done
+          fi
+
+  pkgdiff:
+    name: Package changes for release notes
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # Download the previous release's SBOM asset
+
+    steps:
+      - name: Checkout upstream SBOM diff tool
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: projectbluefin/actions
+          ref: d30de6681b419e9af68bd7d033198963f6d9c2d3 # v1
+          path: upstream-actions
+          persist-credentials: false
+
+      - name: Download current SBOM
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: sbom-manganite
+          path: sbom
+
+      - name: Diff SBOMs and render package changes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREVIOUS_VERSION: ${{ needs.version.outputs.previous_version }}
+        run: |
+          set -euo pipefail
+          cat > _notable.json <<'JSON'
+          [
+            {"sbom_name": "kernel-core", "label": "Kernel"},
+            {"sbom_name": "mesa-libGL", "label": "Mesa"},
+            {"sbom_name": "umbriel-nightly", "label": "Umbriel"},
+            {"sbom_name": "noctalia", "label": "Noctalia"},
+            {"sbom_name": "podman", "label": "Podman"},
+            {"sbom_name": "bootc", "label": "Bootc"},
+            {"sbom_name": "flatpak", "label": "Flatpak"},
+            {"sbom_name": "ostree", "label": "OSTree"},
+            {"sbom_name": "rpm-ostree", "label": "RPM-OSTree"}
+          ]
+          JSON
+
+          PREV_ARG=()
+          if [[ -n "${PREVIOUS_VERSION}" ]] && gh release download "${PREVIOUS_VERSION}" --pattern "*.spdx.json" --dir sbom-prev 2>/dev/null; then
+            PREV_ARG=(--previous "$(ls sbom-prev/*.spdx.json | head -n 1)")
+          else
+            echo "::warning::No previous SBOM for ${PREVIOUS_VERSION:-<none>} - rendering without a baseline"
+          fi
+
+          python3 upstream-actions/bootc-build/create-release/scripts/sbom_diff.py \
+            --current sbom/sbom.json \
+            "${PREV_ARG[@]}" \
+            --notable-packages _notable.json \
+            --output _versions.json
+
+          {
+            echo "### Key components"
+            echo
+            echo "| Component | Version | Change |"
+            echo "|---|---|---|"
+            jq -r '.notable[] | "| **\(.name)** | `\(.version)` | \(if .changed then "`\(.prev)` → `\(.version)`" else "" end) |"' _versions.json
+            echo
+            jq -r 'if .has_prev then "> **\(.diff.changed_count) updated**, **\(.diff.added_count) added**, **\(.diff.removed_count) removed** since the previous release. **\(.total_packages) packages** total." else "> **\(.total_packages) packages** in this image. No previous release baseline." end' _versions.json
+            echo
+            jq -r '
+              if (.diff.changed_count + .diff.added_count + .diff.removed_count) > 0 then
+                "### Package changes\n" +
+                (if .diff.changed_count > 0 then "<details>\n<summary>↑ \(.diff.changed_count) updated packages</summary>\n\n| Package | From | To |\n|---|---|---|\n" + ([.diff.changed[] | "| `\(.name)` | `\(.prev)` | `\(.curr)` |"] | join("\n")) + "\n\n</details>\n" else "" end) +
+                (if .diff.added_count > 0 then "<details>\n<summary>+ \(.diff.added_count) added packages</summary>\n\n| Package | Version |\n|---|---|\n" + ([.diff.added[] | "| `\(.name)` | `\(.version)` |"] | join("\n")) + "\n\n</details>\n" else "" end) +
+                (if .diff.removed_count > 0 then "<details>\n<summary>− \(.diff.removed_count) removed packages</summary>\n\n| Package | Last version |\n|---|---|\n" + ([.diff.removed[] | "| `\(.name)` | `\(.version)` |"] | join("\n")) + "\n\n</details>\n" else "" end)
+              else "" end' _versions.json
+          } > package-changes.md
+          cat package-changes.md
+
+      - name: Upload package changelog
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-changes
+          path: package-changes.md
+          retention-days: 1
+
   release:
     name: Create GitHub release
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    needs: [version, build, disk]
+    needs: [version, build, disk, pkgdiff]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -557,7 +701,9 @@ jobs:
         run: |
           set -euo pipefail
           gh run download "${RUN_ID}" -n 'release-notes' -D notes
-          ls -lh notes
+          gh run download "${RUN_ID}" -n 'package-changes' -D notes
+          gh run download "${RUN_ID}" -n 'sbom-manganite' -D notes/sbom
+          ls -lh notes notes/sbom
 
       - name: Create release
         env:
@@ -568,22 +714,42 @@ jobs:
         run: |
           set -euo pipefail
           DISK_REGISTRY="${IMAGE_REGISTRY,,}/manganite-disks"
+          STREAM_TAG="latest"
+          [[ "${CHANNEL}" == "stable" ]] && STREAM_TAG="stable"
+          cat notes/package-changes.md >> notes/release-notes.md
           cat >> notes/release-notes.md <<EOF
 
-          ## Disk images (GHCR)
+          ### Download
 
-          Single reference per image - no parts to reassemble:
+          - [AMD/Intel ISO](https://dl.manganite.dev/${VERSION_TAG}/manganite-x86_64.iso.zst)
+          - [NVIDIA ISO](https://dl.manganite.dev/${VERSION_TAG}/manganite-nvidia-open-x86_64.iso.zst)
+          - [VM image (qcow2)](https://dl.manganite.dev/${VERSION_TAG}/manganite-x86_64.qcow2.zst)
+
+          Latest stable: https://dl.manganite.dev/manganite-x86_64.iso.zst (substitute the filename above).
+          Verify/unpack steps: https://lyranile.github.io/manganite/download#verify-and-unpack
+          Container images (for rebasing): ${IMAGE_REGISTRY}/manganite:latest · ${IMAGE_REGISTRY}/manganite:stable (also -nvidia-open).
+
+          Or pull the same images pinned to this release with ORAS:
 
           oras pull ${DISK_REGISTRY}:iso-${VERSION_TAG}             # AMD/Intel ISO
           oras pull ${DISK_REGISTRY}:iso-nvidia-open-${VERSION_TAG} # NVIDIA ISO
           oras pull ${DISK_REGISTRY}:qcow2-${VERSION_TAG}           # VM image
-          sha256sum -c manganite-x86_64.iso.zst.sha256
-          cosign verify-blob --key cosign.pub --signature manganite-x86_64.iso.zst.sha256.sig manganite-x86_64.iso.zst.sha256
-          zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
 
-          latest: every push. stable: release: commits. SBOM: attached to the container images (ORAS).
-          Container images: ${IMAGE_REGISTRY}/manganite:latest · ${IMAGE_REGISTRY}/manganite:stable (also -nvidia-open).
-          All latest/stable references: https://lyranile.github.io/manganite/#download
+          ### How to rebase
+
+          For current users, type the following to rebase to this version:
+          # Get Image Name
+          IMAGE_NAME=\$(jq -r '.["image-name"]' < /usr/share/ublue-os/image-info.json)
+
+          # For this Stream
+          sudo bootc switch --enforce-container-sigpolicy ${IMAGE_REGISTRY,,}/\$IMAGE_NAME:${STREAM_TAG}
+
+          # For this Specific Image:
+          sudo bootc switch --enforce-container-sigpolicy ${IMAGE_REGISTRY,,}/\$IMAGE_NAME:${VERSION_TAG}
+
+          ### Documentation
+
+          Be sure to read the [documentation](https://lyranile.github.io/manganite/) for more information on how to use your cloud native system.
           EOF
 
           if gh release view "${VERSION_TAG}" >/dev/null 2>&1; then
@@ -602,11 +768,13 @@ jobs:
               --prerelease
           fi
 
-      - name: Upload changelog
+      - name: Upload changelog and SBOM
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION_TAG: ${{ needs.version.outputs.version }}
         run: |
           set -euo pipefail
-          gh release upload "${VERSION_TAG}" notes/CHANGELOG.md --clobber
+          # SBOM asset doubles as the next release's diff baseline (pkgdiff job)
+          cp notes/sbom/sbom.json notes/manganite.spdx.json
+          gh release upload "${VERSION_TAG}" notes/CHANGELOG.md notes/manganite.spdx.json --clobber
           gh release view "${VERSION_TAG}" --json tagName,url,isPrerelease --jq .

@@ -1,7 +1,5 @@
 # Update
 
-Every push to `main` builds a dev prerelease and moves `:latest`; a `release:` commit cuts a stable release and moves `:stable`. Disk images ship with every release - see [Build](build.md#disk). All latest/stable references: [Download](index.md#channels).
-
 Bootc stages updates - they apply on reboot. Previous deployment stays bootable.
 
 Timers on by default: `bootc-fetch-apply-updates`, `flatpak-user-update`.

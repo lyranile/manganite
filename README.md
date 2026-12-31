@@ -16,12 +16,6 @@ Manganite is a minimal desktop for people who want a reliable, hassle-free tilin
 
 ![Keyboard shortcuts](./docs/assets/shortcuts.png)
 
-**Packages:**
-
-- Latest stable: https://github.com/lyranile/manganite/releases/latest
-- All releases incl. dev prereleases: https://github.com/lyranile/manganite/releases
-- Packages: [manganite](https://github.com/lyranile/manganite/pkgs/container/manganite) and [manganite-nvidia-open](https://github.com/lyranile/manganite/pkgs/container/manganite-nvidia-open)
-
 ## Mission
 
 Manganite's mission is to provide a small, reliable, and hackable desktop operating system for people who want a tiling Wayland compositor without the weight of a full desktop environment. We aim to deliver:
@@ -33,35 +27,15 @@ Manganite's mission is to provide a small, reliable, and hackable desktop operat
 
 ## Download
 
-One GHCR reference per image - no parts to reassemble. Stable:
+Official downloads - pick your GPU, one file per link:
 
-**AMD/Intel ISO**
+- **[AMD/Intel ISO](https://dl.manganite.dev/manganite-x86_64.iso.zst)**
+- **[NVIDIA ISO](https://dl.manganite.dev/manganite-nvidia-open-x86_64.iso.zst)**
+- **[VM Image](https://dl.manganite.dev/manganite-x86_64.qcow2.zst)**
 
-```bash
-oras pull ghcr.io/lyranile/manganite-disks:iso-stable
-```
+Verify/unpack steps and pinned versions: <https://lyranile.github.io/manganite/download> · [all releases](https://github.com/lyranile/manganite/releases).
 
-**NVIDIA ISO**
-
-```bash
-oras pull ghcr.io/lyranile/manganite-disks:iso-nvidia-open-stable
-```
-
-**VM image**
-
-```bash
-oras pull ghcr.io/lyranile/manganite-disks:qcow2-stable
-```
-
-**Verify and decompress**
-
-```bash
-sha256sum -c manganite-x86_64.iso.zst.sha256
-cosign verify-blob --key cosign.pub --signature manganite-x86_64.iso.zst.sha256.sig manganite-x86_64.iso.zst.sha256
-zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
-```
-
-Dev (`:latest`) and stable (`:stable`) references: https://lyranile.github.io/manganite/#channels
+Or pull with ORAS: `oras pull ghcr.io/lyranile/manganite-disks:iso` (substitute `iso-nvidia-open` or `qcow2`).
 
 ## Install
 
@@ -75,7 +49,7 @@ Requirements:
 - **Graphics** - Intel/AMD Wayland GPU minimum - NVIDIA RTX 20 / GTX 16-series or newer
 - **Boot** - UEFI minimum - UEFI + Secure Boot recommended
 
-1. Download via [Download](#download) above.
+1. Download from <https://lyranile.github.io/manganite/download>, then verify and unpack it there.
 2. Write it to a USB drive:
 
 ```bash
@@ -89,34 +63,6 @@ First boot: Homebrew + bundled Flatpaks install in background - allow a few minu
 ## Rebase
 
 If you already run a `bootc`-based system (Bazzite, Bluefin, Aurora, Fedora Atomic, or another Universal Blue image), you can switch to Manganite in place:
-
-**AMD/Intel**
-
-```bash
-ghcr.io/lyranile/manganite:latest
-```
-
-newest build
-
-```bash
-ghcr.io/lyranile/manganite:stable
-```
-
-last stable release
-
-**Nvidia**
-
-```bash
-ghcr.io/lyranile/manganite-nvidia-open:latest
-```
-
-newest build
-
-```bash
-ghcr.io/lyranile/manganite-nvidia-open:stable
-```
-
-last stable release
 
 ```bash
 # AMD/Intel
@@ -186,6 +132,7 @@ sudo systemctl reboot
 - [Secure Boot](https://github.com/ublue-os/akmods/tree/main/certs) - Supported using the Universal Blue signing key
 - [Updates](https://github.com/bootc-dev/bootc) - Automatic atomic updates
 - [Graphics](https://github.com/ublue-os/akmods) - NVIDIA open akmods with a pinned kernel
+- [bootc](https://github.com/bootc-dev/bootc) - Atomic, rollback-able updates on a Universal Blue base
 
 ## Secureboot
 

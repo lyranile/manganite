@@ -52,10 +52,8 @@ Drag windows by their title area; `Super+drag` moves floaters.
 
 ## Apps
 
-- Firefox
+- Epiphany
 - Bazaar
-- Flatseal
-- Baobab
 - Calculator
 - Characters
 - Clocks

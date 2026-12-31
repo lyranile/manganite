@@ -499,7 +499,7 @@ jobs:
 
           rm -rf dist && mkdir dist
           mv "${SRC}" "dist/${BASE_NAME}"
-          zstd -T0 -3 -q "dist/${BASE_NAME}"
+          zstd -T0 -19 -q "dist/${BASE_NAME}"
           rm -f "dist/${BASE_NAME}"
           (cd dist && sha256sum "${BASE_NAME}.zst" > "${BASE_NAME}.zst.sha256")
           if [[ "${EVENT_NAME}" != "pull_request" ]]; then

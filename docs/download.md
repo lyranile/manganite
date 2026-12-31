@@ -1,7 +1,6 @@
 # Download
 
 Official downloads - pick your GPU, that's the only choice.
-This is the only place download links appear; other pages link here.
 
 ## ISO
 
@@ -10,18 +9,15 @@ For installing on bare metal. See [Install](install.md) for writing it to USB an
 - **[AMD/Intel ISO](https://dl.manganite.dev/manganite-x86_64.iso.zst)**
 - **[NVIDIA ISO](https://dl.manganite.dev/manganite-nvidia-open-x86_64.iso.zst)** (RTX 20-series / GTX 16-series or newer)
 
-One file per link. See [Verify and unpack](#verify-and-unpack) to check and decompress it.
+One file per link. See [Verify](#verify) to check and decompress it.
 
-## Versions
+Links above always serve the latest stable release. Pinned versions are in
+GHCR - see [ORAS Pull](#oras-pull) below.
 
-Links above serve the latest stable release. Every build also lives under
-its version - e.g. `https://dl.manganite.dev/v0.1.0/manganite-x86_64.iso.zst` -
-and [Releases](https://github.com/lyranile/manganite/releases) lists them all.
+## Verify
 
-## Verify and unpack
-
-Each download has a `.sha256` and `.sha256.sig` sidecar next to it. Grab
-[`cosign.pub`](https://github.com/lyranile/manganite/blob/main/cosign.pub) from the repo root, then -
+Each download has a `.sha256` and `.sha256.sig` sidecar. Grab
+[`cosign.pub`](https://github.com/lyranile/manganite/blob/main/cosign.pub) from the repo root, verify both, then unpack -
 example for the AMD/Intel ISO:
 
 ```sh
@@ -32,7 +28,7 @@ zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
 
 For NVIDIA, substitute `manganite-nvidia-open-x86_64.iso.zst`.
 
-## Or pull with ORAS
+## ORAS Pull
 
 Prefer one command? The same files pull as a single ORAS artifact:
 
@@ -41,6 +37,6 @@ oras pull ghcr.io/lyranile/manganite-disks:iso             # AMD/Intel ISO
 oras pull ghcr.io/lyranile/manganite-disks:iso-nvidia-open # NVIDIA ISO
 ```
 
-## Already running a bootc system?
+## Rebase
 
 Skip the ISO and [rebase in place](install.md#rebase) instead - your home directory is preserved.

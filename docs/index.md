@@ -4,7 +4,7 @@ Manganite is a minimal desktop for people who want a reliable, hassle-free tilin
 
 <img src="assets/background.svg" alt="Manganite desktop background" style="width:100%;border-radius:12px">
 
-**[Download Manganite](download.md)** - AMD/Intel and NVIDIA ISO, plus a VM image.
+**[Download Manganite](download.md)** - AMD/Intel and NVIDIA ISOs.
 
 ## Mission
 
@@ -23,6 +23,5 @@ Manganite is a minimal desktop for people who want a reliable, hassle-free tilin
 - [Homebrew](https://brew.sh/) - Package manager for CLI tools
 - [Bazaar](https://flathub.org/apps/io.github.kolunmi.Bazaar) - Flatpak apps
 - [Secure Boot](https://github.com/ublue-os/akmods/tree/main/certs) - Supported using the Universal Blue signing key
-- [Updates](https://github.com/bootc-dev/bootc) - Automatic atomic updates
 - [Graphics](https://github.com/ublue-os/akmods) - NVIDIA open akmods with a pinned kernel
-- [bootc](https://github.com/bootc-dev/bootc) - Atomic, rollback-able updates on a Universal Blue base
+- [bootc](https://github.com/bootc-dev/bootc) - UBlue Atomic, with automatic updates and rollback

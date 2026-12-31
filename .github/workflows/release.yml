@@ -557,13 +557,13 @@ jobs:
           done
 
       - name: Install rclone
-        if: github.event_name != 'pull_request' && vars.R2_BUCKET != ''
+        if: github.event_name != 'pull_request' && vars.R2_BUCKET != '' && needs.version.outputs.channel == 'stable'
         uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
         with:
           tool: rclone
 
       - name: Upload disk image to Cloudflare R2
-        if: github.event_name != 'pull_request' && vars.R2_BUCKET != ''
+        if: github.event_name != 'pull_request' && vars.R2_BUCKET != '' && needs.version.outputs.channel == 'stable'
         env:
           RCLONE_CONFIG_R2_TYPE: s3
           RCLONE_CONFIG_R2_PROVIDER: Cloudflare
@@ -573,23 +573,32 @@ jobs:
           RCLONE_CONFIG_R2_REGION: auto
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           IMAGE_TYPE: ${{ matrix.disk-type }}
-          VERSION_TAG: ${{ needs.version.outputs.version }}
           CHANNEL: ${{ needs.version.outputs.channel }}
         run: |
           set -euo pipefail
+          if [[ "${CHANNEL}" != "stable" ]]; then
+            echo "Channel is ${CHANNEL}, not stable - leaving R2 latest-stable untouched"
+            exit 0
+          fi
           case "${IMAGE_TYPE}" in
             iso) BASE_NAME="manganite-x86_64.iso.zst" ;;
             iso-nvidia-open) BASE_NAME="manganite-nvidia-open-x86_64.iso.zst" ;;
           esac
 
           for suffix in "" ".sha256" ".sha256.sig"; do
-            rclone copyto "dist/${BASE_NAME}${suffix}" "r2:${R2_BUCKET}/${VERSION_TAG}/${BASE_NAME}${suffix}"
+            rclone copyto "dist/${BASE_NAME}${suffix}" "r2:${R2_BUCKET}/${BASE_NAME}${suffix}"
           done
-          if [[ "${CHANNEL}" == "stable" ]]; then
-            for suffix in "" ".sha256" ".sha256.sig"; do
-              rclone copyto "dist/${BASE_NAME}${suffix}" "r2:${R2_BUCKET}/${BASE_NAME}${suffix}"
-            done
-          fi
+
+          rclone lsf "r2:${R2_BUCKET}" --recursive --files-only | while IFS= read -r key; do
+            case "${key}" in
+              manganite-x86_64.iso.zst|manganite-x86_64.iso.zst.sha256|manganite-x86_64.iso.zst.sha256.sig|manganite-nvidia-open-x86_64.iso.zst|manganite-nvidia-open-x86_64.iso.zst.sha256|manganite-nvidia-open-x86_64.iso.zst.sha256.sig)
+                ;;
+              *)
+                echo "Deleting superseded R2 object: ${key}"
+                rclone deletefile "r2:${R2_BUCKET}/${key}"
+                ;;
+            esac
+          done
 
   pkgdiff:
     name: Package changes for release notes

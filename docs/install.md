@@ -10,20 +10,20 @@ ISO installs Fedora, then switches to signed Manganite (`%post` bootc switch).
 
 - **Storage** - 32 GB SSD minimum - 64 GB+ recommended
 
-- **Graphics** - Intel/AMD Wayland GPU minimum - NVIDIA RTX 20 / GTX 16-series or newer
+- **Graphics** - Intel/AMD, or NVIDIA RTX 20 / GTX 16-series or newer
 
 - **Boot** - UEFI minimum - UEFI + Secure Boot recommended
 
 ## ISO
 
-1. [Download](download.md) the ISO for your GPU, and verify/unpack it ([Verify and unpack](download.md#verify-and-unpack)).
+1. [Download](download.md) the ISO for your GPU, and verify/unpack it ([Verify](download.md#verify)).
 2. Write it to a USB drive:
 
    ```sh
    sudo dd if=manganite-x86_64.iso of=/dev/sdX bs=4M status=progress
    ```
 
-3. Boot from the USB drive, install as Fedora Atomic, and reboot.
+3. Boot from the USB drive, install, and reboot.
 
 First boot: Homebrew + bundled Flatpaks install in background - allow a few minutes (network).
 
@@ -69,7 +69,7 @@ On Fedora Atomic / Universal Blue? Switch in place - `$HOME` preserved.
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/lyranile/manganite:latest
 ```
 
-**Nvidia**
+**NVIDIA**
 
 ```sh
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/lyranile/manganite-nvidia-open:latest
@@ -85,7 +85,7 @@ To mutate in place without queuing a separate deployment, add `--mutate-in-place
 
 After rebooting, confirm the running image with `sudo bootc status`.
 
-Pin the last stable release instead of the rolling tag: `bootc switch ghcr.io/lyranile/manganite:stable`, or an exact version tag such as `:v0.1.0`.
+Pin the last stable release instead of the rolling tag: `sudo bootc switch --enforce-container-sigpolicy ghcr.io/lyranile/manganite:stable`, or an exact version tag such as `:v0.1.0`.
 
 Verify the image signature:
 

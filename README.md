@@ -133,7 +133,7 @@ sudo systemctl reboot
 - [Graphics](https://github.com/ublue-os/akmods) - NVIDIA open akmods with a pinned kernel
 - [bootc](https://github.com/bootc-dev/bootc) - Atomic, rollback-able updates on a Universal Blue base
 
-## Secureboot
+## Secure Boot
 
 Secure Boot is supported using the Universal Blue signing key. After the first installation you will be prompted to enroll the key in your BIOS.
 

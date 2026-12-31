@@ -3,11 +3,11 @@ ${PACKAGE_CHANGES}
 
 ### Download
 
-- [⬇ AMD/Intel ISO](https://dl.manganite.dev/${VERSION_TAG}/manganite-x86_64.iso.zst)
-- [⬇ NVIDIA ISO](https://dl.manganite.dev/${VERSION_TAG}/manganite-nvidia-open-x86_64.iso.zst)
+- [⬇ AMD/Intel ISO](https://dl.manganite.dev/manganite-x86_64.iso.zst)
+- [⬇ NVIDIA ISO](https://dl.manganite.dev/manganite-nvidia-open-x86_64.iso.zst)
 
-Latest stable: https://dl.manganite.dev/manganite-x86_64.iso.zst (substitute the filename above).
-Verify/unpack steps: https://lyranile.github.io/manganite/download#verify-and-unpack
+Those links always serve the latest stable release — a new stable upload replaces the previous one, and dev builds never touch them. For this exact version (${VERSION_TAG}), pull with ORAS below.
+Verify/unpack steps: https://lyranile.github.io/manganite/download#verify
 Container images (for rebasing): ${REGISTRY}/manganite:latest · ${REGISTRY}/manganite:stable (also -nvidia-open).
 
 Or pull the same images pinned to this release with ORAS:

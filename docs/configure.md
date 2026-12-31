@@ -9,9 +9,8 @@ Your copy in `~/.config/umbriel/config.toml` (seeded) includes them, overrides p
 Keyboard layouts chosen at install are used as-is - switch with `Ctrl+Space`. To change them later (replace `us,de` with your layouts):
 
 ```sh
-sudo localectl set-x11-keymap us,de pc105 '' grp:alt_shift_toggle
 umbriel msg config-reload
-umbriel keyboard-layouts # check: * = active
+umbriel keyboard-layouts
 ```
 
 ## Homebrew

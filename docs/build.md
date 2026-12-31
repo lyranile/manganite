@@ -24,24 +24,29 @@ Published images are rechunked with Chunkah as a plain bootc image, smaller delt
 
 Disk images are built automatically by the [`release.yml`](https://github.com/lyranile/manganite/blob/main/.github/workflows/release.yml) workflow - there is nothing to trigger by hand. Every push to `main` runs the full pipeline.
 
-### Cloudflare R2
+### Cloudflare R2 and release channels
 
-Uploads are skipped until configured (`vars.R2_BUCKET` empty). To enable:
+Stable ISOs are mirrored to Cloudflare R2 at fixed download links ([Download](download.md)).
+R2 holds **only the latest stable pair** - AMD/Intel and NVIDIA, ~12.5 GB total,
+with free egress. Each stable upload overwrites those files and deletes everything
+else in the bucket, so R2 is a "latest stable" mirror, not an archive;
+pinned GHCR refs keep older versions.
 
-1. Create a Cloudflare R2 bucket (e.g. `manganite-downloads`) and enable public access.
-2. Attach a public domain to the bucket (Cloudflare custom domain, e.g. `dl.manganite.dev`) - or use the bucket's `pub-….r2.dev` URL.
-3. In repo settings, set variable `R2_BUCKET` to the bucket name and secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (R2 API token with Object Read & Write).
-4. Point the download links at the public domain: search `dl.manganite.dev` in `docs/download.md`, `README.md`, and `.github/templates/release-body.md`, and replace it (one-time, ~1 minute).
+- **Stable** (`vX.Y.Z`) - cut by a `release:` commit, marked GitHub `latest`,
+  and recommended for most users. Updates the R2 links and moves the
+  `:stable` / `-stable` GHCR tags.
+- **Latest** (`vX.Y.0-dev.N`) - built on every push as a GitHub prerelease.
+  Moves the rolling GHCR tags (`:latest`, `:iso`, `:iso-nvidia-open`) but never
+  touches R2. For testing unreleased builds.
 
-R2 egress is free. Only stable uploads touch R2 (dev builds skip it): they
-overwrite the fixed root objects and delete every other object in the bucket,
-so only the latest stable pair of ISOs (~12.5 GB total, just over the free
-tier) is ever stored.
+Until the first stable release, there are no `-stable` refs and the R2 links
+serve nothing - use Latest or a pinned (`:iso-vX.Y.Z`) ref.
 
-Channels (user-facing downloads: [Download](download.md)):
-
-- **Latest** - every push cuts a `vX.Y.0-dev.N` prerelease tag/release and moves the rolling `:latest`, `:iso`, and `:iso-nvidia-open` refs.
-- **Stable** - a `release:` commit cuts a `vX.Y.Z` stable release (GitHub `latest`), moves the `:stable`/`-stable` aliases, and tags the commit. Until the first stable release, the `-stable` disk refs do not exist - use the rolling or pinned (`:iso-vX.Y.Z`) refs above.
+Maintainer setup: create a public R2 bucket, set repo variable `R2_BUCKET` and
+secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (Object
+Read & Write), and point the download links in `docs/download.md`, `README.md`,
+and `.github/templates/release-body.md` at the bucket's public domain (e.g.
+`dl.manganite.dev`). Leave `R2_BUCKET` empty to skip uploads.
 
 ## Repository
 

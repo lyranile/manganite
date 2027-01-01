@@ -12,12 +12,13 @@ Container images (for rebasing): ${REGISTRY}/manganite:latest · ${REGISTRY}/man
 
 Or pull the same images pinned to this release with ORAS:
 
-oras pull ${DISK_REGISTRY}:iso-${VERSION_TAG}             # AMD/Intel ISO
+oras pull ${DISK_REGISTRY}:iso-${VERSION_TAG} # AMD/Intel ISO
 oras pull ${DISK_REGISTRY}:iso-nvidia-open-${VERSION_TAG} # NVIDIA ISO
 
 ### How to rebase
 
 For current users, type the following to rebase to this version:
+
 ```bash
 # AMD/Intel
 sudo bootc switch --enforce-container-sigpolicy ${REGISTRY}/manganite:${STREAM_TAG}

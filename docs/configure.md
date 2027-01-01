@@ -1,12 +1,12 @@
 # Configure
 
 System defaults live in `/etc/xdg/umbriel/*.toml` and update with the image.
-
-Your copy in `~/.config/umbriel/config.toml` (seeded) includes them, overrides per-key - edit there.
+Overrides in `~/.config/umbriel/config.toml` includes overrides per-key.
 
 ![Settings](assets/settings.png)
 
-Keyboard layouts chosen at install are used as-is - switch with `Ctrl+Space`. To change them later (replace `us,de` with your layouts):
+Keyboard layouts chosen at install, switched with `Ctrl+Space`.
+To change them later:
 
 ```sh
 umbriel msg config-reload
@@ -23,23 +23,13 @@ brew bundle --file=/usr/share/ublue-os/Brewfile
 
 ## Terminal
 
-System config in `/etc` and update with the image, while personal overrides survive updates in `$HOME`:
+System configs are managed in `/etc` and update with the image
+Personal overrides survive updates in `$HOME`:
 
-- **Environment, aliases, and tool init**
-
-  `/etc/profile.d/defaults.sh` (+ `defaults.d/`)
-
-- **Zsh history, plugins, and keys**
-
-  `/etc/zshrc.d/plugins.zsh`
-
-- **Terminal shell**
-
-  `/etc/xdg/ghostty/config` (`command = /usr/bin/zsh`)
-
-- **Your overrides**
-
-  `~/.zshrc`, `~/.bashrc`
+- **Environments**: `/etc/profile.d/defaults.sh` (and `defaults.d/`)
+- **Zsh Plugins**: `/etc/zshrc.d/plugins.zsh`
+- **Terminal Shell**: `/etc/xdg/ghostty/config`
+- **Your overrides**: `~/.zshrc`, `~/.bashrc`
 
 ## Commands
 

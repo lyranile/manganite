@@ -22,7 +22,10 @@ example for the AMD/Intel ISO:
 
 ```sh
 sha256sum -c manganite-x86_64.iso.zst.sha256
-cosign verify-blob --key cosign.pub --signature manganite-x86_64.iso.zst.sha256.sig manganite-x86_64.iso.zst.sha256
+cosign verify-blob \
+  --key cosign.pub \
+  --signature manganite-x86_64.iso.zst.sha256.sig \
+  manganite-x86_64.iso.zst.sha256
 zstd -d -o manganite-x86_64.iso manganite-x86_64.iso.zst
 ```
 

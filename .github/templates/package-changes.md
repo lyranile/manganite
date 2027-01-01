@@ -1,7 +1,7 @@
 ### Key components
 
 | Component | Version | Change |
-|---|---|---|
-${ROWS}
+| --------- | ------- | ------ |
+| ${ROWS}   |
 
 > **${PACKAGE_COUNT} packages** in this image.

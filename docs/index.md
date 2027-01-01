@@ -1,6 +1,7 @@
 # Manganite
 
-Manganite is a minimal desktop for people who want a reliable, hassle-free tiling setup. Built on Universal Blue's base-main image, it layers the Umbriel compositor and Noctalia shell onto a clean Fedora base. Zero maintenance included.
+Manganite is a minimal desktop for a reliable, hassle-free tiling setup.
+An UBlue atmoic Fedora flavor that layers the Umbriel compositor and Noctalia shell.
 
 <img src="assets/background.svg" alt="Manganite desktop background" style="width:100%;border-radius:12px">
 

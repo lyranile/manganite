@@ -10,7 +10,8 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/lyranile/manganite/badge)](https://scorecard.dev/viewer/?uri=github.com/lyranile/manganite)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Manganite is a minimal desktop for people who want a reliable, hassle-free tiling setup. Built on Universal Blue's base-main image, it layers the Umbriel compositor and Noctalia shell onto a clean Fedora base. Zero maintenance included.
+Manganite is a minimal desktop for a reliable, hassle-free tiling setup.
+An UBlue atmoic Fedora flavor that layers the Umbriel compositor and Noctalia shell.
 
 ![Manganite launcher](./docs/assets/launcher.png)
 
@@ -18,23 +19,11 @@ Manganite is a minimal desktop for people who want a reliable, hassle-free tilin
 
 ## Mission
 
-Manganite's mission is to provide a small, reliable, and hackable desktop operating system for people who want a tiling Wayland compositor without the weight of a full desktop environment. We aim to deliver:
-
 - **Minimalism**: A desktop-free base with only what you need to work and play.
-- **Reliability**: Atomic, image-based updates via `bootc` / `rpm-ostree`, so your system stays consistent and rollback is always one command away.
-- **Tiling-first UX**: Umbriel as the compositor and Noctalia as the shell, tuned for keyboard-driven workflows.
-- **Cloud-native delivery**: The whole OS is an OCI image. Rebasing, pinning, and reproducing your system is a container operation.
+- **Reliability**: Atomic updates via `bootc` / `rpm-ostree` and easy rollback.
+- **Tiling-first UX**: Umbriel as the compositor and Noctalia as the shell.
+- **Cloud-native delivery**: The whole OS is an OCI image that is reproducable.
 
-## Download
-
-Official downloads - pick your GPU, one file per link:
-
-- **[AMD/Intel ISO](https://dl.manganite.dev/manganite-x86_64.iso.zst)**
-- **[NVIDIA ISO](https://dl.manganite.dev/manganite-nvidia-open-x86_64.iso.zst)**
-
-Verify/unpack steps and pinned versions: <https://lyranile.github.io/manganite/download> · [all releases](https://github.com/lyranile/manganite/releases).
-
-Or pull with ORAS: `oras pull ghcr.io/lyranile/manganite-disks:iso` (substitute `iso-nvidia-open`).
 
 ## Install
 
@@ -48,7 +37,7 @@ Requirements:
 - **Graphics** - Intel/AMD Wayland GPU minimum - NVIDIA RTX 20 / GTX 16-series or newer
 - **Boot** - UEFI minimum - UEFI + Secure Boot recommended
 
-1. Download from <https://lyranile.github.io/manganite/download>, then verify and unpack it there.
+1. Download from <https://lyranile.github.io/manganite/download>.
 2. Write it to a USB drive:
 
 ```bash
@@ -57,7 +46,15 @@ sudo dd if=manganite-x86_64.iso of=/dev/sdX bs=4M status=progress
 
 3. Boot from the USB drive, install as Fedora Atomic, and reboot.
 
-First boot: Homebrew + bundled Flatpaks install in background - allow a few minutes (network).
+## Download
+
+Official downloads - pick your GPU, one file per link:
+
+- **[AMD/Intel ISO](https://dl.manganite.dev/manganite-x86_64.iso.zst)**
+- **[NVIDIA ISO](https://dl.manganite.dev/manganite-nvidia-open-x86_64.iso.zst)**
+
+Verify releases and pinned versions <https://github.com/lyranile/manganite/releases>.
+Or pull with ORAS: `oras pull ghcr.io/lyranile/manganite-disks:<iso/iso-nvidia-open>`.
 
 ## Rebase
 

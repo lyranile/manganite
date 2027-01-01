@@ -1,9 +1,6 @@
 # Update
 
-Bootc stages updates - they apply on reboot. Previous deployment stays bootable.
-
-Timers on by default: `bootc-fetch-apply-updates`, `flatpak-user-update`.
-
+Bootc stages updates apply on reboot with the previous deployment staying bootable.
 Update, then reboot:
 
 ```sh

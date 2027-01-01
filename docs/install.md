@@ -5,13 +5,9 @@ ISO installs Fedora, then switches to signed Manganite (`%post` bootc switch).
 ## Requirements
 
 - **CPU** - 64-bit x86_64, dual-core minimum - quad-core recommended
-
 - **RAM** - 4 GB minimum - 8 GB recommended
-
 - **Storage** - 32 GB SSD minimum - 64 GB+ recommended
-
 - **Graphics** - Intel/AMD, or NVIDIA RTX 20 / GTX 16-series or newer
-
 - **Boot** - UEFI minimum - UEFI + Secure Boot recommended
 
 ## ISO
@@ -24,8 +20,6 @@ ISO installs Fedora, then switches to signed Manganite (`%post` bootc switch).
    ```
 
 3. Boot from the USB drive, install, and reboot.
-
-First boot: Homebrew + bundled Flatpaks install in background - allow a few minutes (network).
 
 ## Secure Boot
 
@@ -84,8 +78,7 @@ sudo systemctl reboot
 To mutate in place without queuing a separate deployment, add `--mutate-in-place --transport registry` to the switch command above.
 
 After rebooting, confirm the running image with `sudo bootc status`.
-
-Pin the last stable release instead of the rolling tag: `sudo bootc switch --enforce-container-sigpolicy ghcr.io/lyranile/manganite:stable`, or an exact version tag such as `:v0.1.0`.
+Pin the last stable release instead of the rolling tag (see [Download](download.md)): `sudo bootc switch --enforce-container-sigpolicy ghcr.io/lyranile/manganite:stable`
 
 Verify the image signature:
 

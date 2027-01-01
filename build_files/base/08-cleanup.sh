@@ -9,6 +9,7 @@ rm -rf /var/lib/dnf /var/lib/rpm-state /var/lib/xkb \
 
 find /run /tmp /var/tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true
 
+
 dnf5 clean all || true
 rm -rf /var/log/*
 

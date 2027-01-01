@@ -12,8 +12,8 @@ IMPORTANT_PACKAGES=(
 	noctalia
 	noctalia-greeter
 	adw-gtk3-theme
-	umbriel-nightly
-	xdg-desktop-portal-umbriel-nightly
+	umbriel
+	xdg-desktop-portal-umbriel
 	ghostty
 	gnome-system-monitor
 	nautilus

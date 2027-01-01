@@ -16,10 +16,11 @@ retry_installation() {
 
 retry_installation flatpak remote-add --installation="${INSTALLATION}" --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
+flatpak config --installation="${INSTALLATION}" --set languages "en"
+
 APPS=(
 	io.github.kolunmi.Bazaar
 	org.gnome.Calculator
-	org.gnome.Characters
 	org.gnome.clocks
 	org.gnome.Decibels
 	org.gnome.Epiphany
@@ -36,12 +37,12 @@ retry_installation flatpak install --installation="${INSTALLATION}" -y --noninte
 	org.gtk.Gtk3theme.adw-gtk3//3.22 \
 	org.gtk.Gtk3theme.adw-gtk3-dark//3.22
 
-flatpak uninstall --installation="${INSTALLATION}" --unused -y --noninteractive
-
-FILE_CONTEXTS=/etc/selinux/targeted/contexts/files/file_contexts
-if [[ -f "${FILE_CONTEXTS}" ]]; then
-	printf '/usr/share/flatpak/installations/builtin(/.*)?\t\t\tsystem_u:object_r:usr_t:s0\n' >>"${FILE_CONTEXTS}"
-	sefcontext_compile "${FILE_CONTEXTS}" || true
+if [[ "${NVIDIA_VARIANT:-none}" == "none" ]]; then
+	for id in $(flatpak list --installation="${INSTALLATION}" --runtime --columns=application | grep 'GL\.nvidia-' || true); do
+		flatpak uninstall --installation="${INSTALLATION}" -y --noninteractive "${id}" || true
+	done
 fi
+
+flatpak uninstall --installation="${INSTALLATION}" --unused -y --noninteractive
 
 echo "::endgroup::"

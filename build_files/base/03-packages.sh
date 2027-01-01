@@ -5,7 +5,8 @@ echo "::group:: ===$(basename "$0")==="
 set -eoux pipefail
 
 PACKAGES=(
-	adwaita-fonts-all
+	adwaita-sans-fonts
+	adwaitamono-nerd-fonts
 	adw-gtk3-theme
 	bibata-cursor-theme
 	dracut-config-generic
@@ -17,7 +18,6 @@ PACKAGES=(
 	gnome-system-monitor
 	greetd
 	i2c-tools
-	luciole
 	micro
 	nautilus
 	nautilus-extensions
@@ -28,10 +28,9 @@ PACKAGES=(
 	papirus-icon-theme
 	adwaita-icon-theme
 	plymouth
-	podman
 	polkit
-	sushi
 	starship
+	sushi
 	umbriel-nightly
 	xdg-desktop-portal-umbriel-nightly
 	zsh

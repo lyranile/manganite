@@ -1,18 +1,20 @@
 # Download
 
-Official downloads - pick your GPU, that's the only choice.
+Official downloads - pick your GPU and a channel.
 
 ## ISO
 
 For installing on bare metal. See [Install](install.md) for writing it to USB and booting.
 
+**Stable** (`vX.Y.Z`) - recommended for most users:
+
 - **[AMD/Intel ISO](https://dl.manganite.dev/manganite-x86_64.iso.zst)**
 - **[NVIDIA ISO](https://dl.manganite.dev/manganite-nvidia-open-x86_64.iso.zst)** (RTX 20-series / GTX 16-series or newer)
 
-One file per link. See [Verify](#verify) to check and decompress it.
+**Latest** (`vX.Y.0-dev.N`) - built on every push, for testing unreleased
+builds (see [ORAS Pull](#oras-pull))
 
-Links above always serve the latest stable release. Pinned versions are in
-GHCR - see [ORAS Pull](#oras-pull) below.
+One file per link. See [Verify](#verify) to check and decompress it.
 
 ## Verify
 
@@ -30,13 +32,10 @@ For NVIDIA, substitute `manganite-nvidia-open-x86_64.iso.zst`.
 
 ## ORAS Pull
 
-Prefer one command? The same files pull as a single ORAS artifact:
+Prefer one command? The same files pull as a single ORAS artifact from GHCR:
 
 ```sh
-oras pull ghcr.io/lyranile/manganite-disks:iso             # AMD/Intel ISO
-oras pull ghcr.io/lyranile/manganite-disks:iso-nvidia-open # NVIDIA ISO
+oras pull ghcr.io/lyranile/manganite-disks:iso              # Latest (rolling) - AMD/Intel
+oras pull ghcr.io/lyranile/manganite-disks:iso-nvidia-open  # Latest (rolling) - NVIDIA
+oras pull ghcr.io/lyranile/manganite-disks:iso-v0.0.0-dev.0 # A specific build (pinned)
 ```
-
-## Rebase
-
-Skip the ISO and [rebase in place](install.md#rebase) instead - your home directory is preserved.

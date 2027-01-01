@@ -12,10 +12,6 @@
 
 Manganite is a minimal desktop for people who want a reliable, hassle-free tiling setup. Built on Universal Blue's base-main image, it layers the Umbriel compositor and Noctalia shell onto a clean Fedora base. Zero maintenance included.
 
-![Manganite launcher](./docs/assets/launcher.png)
-
-![Keyboard shortcuts](./docs/assets/shortcuts.png)
-
 ## Mission
 
 Manganite's mission is to provide a small, reliable, and hackable desktop operating system for people who want a tiling Wayland compositor without the weight of a full desktop environment. We aim to deliver:
@@ -34,19 +30,9 @@ Official downloads - pick your GPU, one file per link:
 
 Verify/unpack steps and pinned versions: <https://lyranile.github.io/manganite/download> · [all releases](https://github.com/lyranile/manganite/releases).
 
-Or pull with ORAS: `oras pull ghcr.io/lyranile/manganite-disks:iso` (substitute `iso-nvidia-open`).
+Or pull the rolling **Latest** (dev) build with ORAS: `oras pull ghcr.io/lyranile/manganite-disks:iso` (substitute `iso-nvidia-open`).
 
 ## Install
-
-ISO installs Fedora, then switches to signed Manganite (`%post` bootc switch).
-
-Requirements:
-
-- **CPU** - 64-bit x86_64, dual-core minimum - quad-core recommended
-- **RAM** - 4 GB minimum - 8 GB recommended
-- **Storage** - 32 GB SSD minimum - 64 GB+ recommended
-- **Graphics** - Intel/AMD Wayland GPU minimum - NVIDIA RTX 20 / GTX 16-series or newer
-- **Boot** - UEFI minimum - UEFI + Secure Boot recommended
 
 1. Download from <https://lyranile.github.io/manganite/download>, then verify and unpack it there.
 2. Write it to a USB drive:
@@ -56,8 +42,6 @@ sudo dd if=manganite-x86_64.iso of=/dev/sdX bs=4M status=progress
 ```
 
 3. Boot from the USB drive, install as Fedora Atomic, and reboot.
-
-First boot: Homebrew + bundled Flatpaks install in background - allow a few minutes (network).
 
 ## Rebase
 
@@ -83,8 +67,6 @@ sudo systemctl reboot
 
 After rebooting, confirm the running image with `sudo bootc status`.
 
-Pin the last stable release instead of the rolling tag: `bootc switch ghcr.io/lyranile/manganite:stable` (or an exact version tag such as `:v0.1.0`).
-
 Verify the image signature:
 
 ```bash
@@ -97,7 +79,7 @@ Bootc stages updates - they apply on reboot. Previous deployment stays bootable.
 
 ```bash
 ujust changelogs   # Preview incoming changes
-ujust upgrade      # Update the system including Flatpaks and Homebrew
+ujust upgrade      # Update the system
 systemctl reboot
 ```
 
@@ -111,27 +93,6 @@ sudo systemctl reboot
 ```
 
 Bad update? Boot the previous deployment from the menu, or confirm deployments first with `ostree admin status`.
-
-Switch back to any other `bootc` image the same way:
-
-```bash
-sudo bootc switch ghcr.io/ublue-os/bluefin:stable
-sudo systemctl reboot
-```
-
-## Included
-
-- [Base](https://github.com/ublue-os/main) - Universal Blue base
-- [Noctalia](https://noctalia.dev/) - Desktop shell
-- [Greeter](https://docs.noctalia.dev/greeter/) - Login screen
-- [Umbriel](https://docs.noctalia.dev/umbriel/) - Wayland compositor
-- [Luciole](https://docs.noctalia.dev/luciole/) - File manager
-- [Homebrew](https://brew.sh/) - Package manager for CLI tools
-- [Bazaar](https://flathub.org/apps/io.github.kolunmi.Bazaar) - Flatpak apps
-- [Secure Boot](https://github.com/ublue-os/akmods/tree/main/certs) - Supported using the Universal Blue signing key
-- [Updates](https://github.com/bootc-dev/bootc) - Automatic atomic updates
-- [Graphics](https://github.com/ublue-os/akmods) - NVIDIA open akmods with a pinned kernel
-- [bootc](https://github.com/bootc-dev/bootc) - Atomic, rollback-able updates on a Universal Blue base
 
 ## Secure Boot
 
@@ -155,24 +116,6 @@ sudo mokutil --list-enrolled
 
 If that key file is not present, download the public key from the akmods repository and import the downloaded file instead: <https://github.com/ublue-os/akmods/raw/main/certs/public_key.der>
 
-## NVIDIA
-
-Pick `manganite-nvidia-open` on NVIDIA systems, `manganite` otherwise.
-
-The default build has no NVIDIA stack. Set `NVIDIA_VARIANT="open"` to layer prebuilt open NVIDIA akmods; the kernel is pinned to the version the modules were built against, so do not upgrade the kernel independently.
-
-## Backups
-
-The system image is reproducible - your home data is not. `$HOME` is preserved across rebases and updates, but it is not part of the image.
-
-Set up backups before reconfiguring:
-
-- **Pika Backup** - Encrypted backups
-- **Deja Dup** - Simple Backups
-- **Rclone** - Backup with sync
-
-Test a restore before you need it.
-
 ## Build
 
 See the [Justfile](./Justfile) and [Repository](#repository) for build recipes. Quick start:
@@ -188,26 +131,6 @@ Published images are rechunked with [Chunkah](https://github.com/coreos/chunkah)
 - **NVIDIA:** `NVIDIA_VARIANT="open" just build` - layers the open NVIDIA akmods.
 
 Disk images are built automatically by the [`release.yml`](https://github.com/lyranile/manganite/blob/main/.github/workflows/release.yml) workflow - there is nothing to trigger by hand. Every push to `main` runs the full pipeline.
-
-## Repository
-
-- [Containerfile](./Containerfile) - image build entrypoint.
-- [tools/chunkah/Dockerfile](./tools/chunkah/Dockerfile) - digest-pinned Chunkah image.
-- [build_files/](./build_files/) - build scripts (shared + base).
-- [system_files/](./system_files/) - files overlaid onto the image.
-- [disk_config/](./disk_config/) - bootc-image-builder configs for ISO/raw.
-- [Justfile](./Justfile) - local build/run recipes.
-- [docs/](./docs/) - documentation (mdBook), also at <https://lyranile.github.io/manganite/>
-
-## Community
-
-- [Documentation](https://lyranile.github.io/manganite/) - documentation
-- [GitHub Discussions](https://github.com/lyranile/manganite/discussions) - questions and discussion
-- [Issues](https://github.com/lyranile/manganite/issues) - bug reports
-- [Contributing](#contributing) - contributing guide
-- [Universal Blue Forums](https://universal-blue.discourse.group/) - Universal Blue community forums
-- [Universal Blue Discord](https://discord.gg/8RZGC3uFzA) - Universal Blue Discord server
-- [bootc discussion forums](https://github.com/bootc-dev/bootc/discussions) - bootc discussions
 
 ## Conduct
 

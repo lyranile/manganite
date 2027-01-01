@@ -37,11 +37,8 @@ Disk images are built automatically by the [`release.yml`](https://github.com/ly
 ## Community
 
 - [GitHub Discussions](https://github.com/lyranile/manganite/discussions) - strongly recommended
-
 - [GitHub Issues](https://github.com/lyranile/manganite/issues)
-
 - [Universal Blue Forums](https://universal-blue.discourse.group/) · [Universal Blue Discord](https://discord.gg/8RZGC3uFzA)
-
 - [bootc discussion forums](https://github.com/bootc-dev/bootc/discussions)
 
 Contributions are welcome - see [Contributing](https://github.com/lyranile/manganite#contributing) in the README.

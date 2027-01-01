@@ -9,152 +9,21 @@
 [![Release](https://github.com/lyranile/manganite/actions/workflows/release.yml/badge.svg)](https://github.com/lyranile/manganite/actions/workflows/release.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/lyranile/manganite/badge)](https://scorecard.dev/viewer/?uri=github.com/lyranile/manganite)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/lyranile/manganite)](https://github.com/lyranile/manganite/graphs/commit-activity)
+[![Contributors](https://img.shields.io/github/contributors/lyranile/manganite)](https://github.com/lyranile/manganite/graphs/contributors)
+
+<img src="docs/assets/background.svg" alt="Manganite desktop background" width="100%">
 
 Manganite is a minimal desktop for people who want a reliable, hassle-free tiling setup. Built on Universal Blue's base-main image, it layers the Umbriel compositor and Noctalia shell onto a clean Fedora base. Zero maintenance included.
 
-## Mission
 
-Manganite's mission is to provide a small, reliable, and hackable desktop operating system for people who want a tiling Wayland compositor without the weight of a full desktop environment. We aim to deliver:
+## Documentation
 
-- **Minimalism**: A desktop-free base with only what you need to work and play.
-- **Reliability**: Atomic, image-based updates via `bootc` / `rpm-ostree`, so your system stays consistent and rollback is always one command away.
-- **Tiling-first UX**: Umbriel as the compositor and Noctalia as the shell, tuned for keyboard-driven workflows.
-- **Cloud-native delivery**: The whole OS is an OCI image. Rebasing, pinning, and reproducing your system is a container operation.
-
-## Download
-
-Official downloads - pick your GPU, one file per link:
-
-- **[AMD/Intel ISO](https://dl.manganite.dev/manganite-x86_64.iso.zst)**
-- **[NVIDIA ISO](https://dl.manganite.dev/manganite-nvidia-open-x86_64.iso.zst)**
-
-Verify/unpack steps and pinned versions: <https://lyranile.github.io/manganite/download> · [all releases](https://github.com/lyranile/manganite/releases).
-
-Or pull the rolling **Latest** (dev) build with ORAS: `oras pull ghcr.io/lyranile/manganite-disks:iso` (substitute `iso-nvidia-open`).
-
-## Install
-
-1. Download from <https://lyranile.github.io/manganite/download>, then verify and unpack it there.
-2. Write it to a USB drive:
-
-```bash
-sudo dd if=manganite-x86_64.iso of=/dev/sdX bs=4M status=progress
-```
-
-3. Boot from the USB drive, install as Fedora Atomic, and reboot.
-
-## Rebase
-
-If you already run a `bootc`-based system (Bazzite, Bluefin, Aurora, Fedora Atomic, or another Universal Blue image), you can switch to Manganite in place:
-
-```bash
-# AMD/Intel
-sudo bootc switch --enforce-container-sigpolicy ghcr.io/lyranile/manganite:latest
-
-# Nvidia
-sudo bootc switch --enforce-container-sigpolicy ghcr.io/lyranile/manganite-nvidia-open:latest
-
-# Reboot to apply
-sudo systemctl reboot
-```
-
-To mutate in place without queuing a separate deployment:
-
-```bash
-sudo bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ghcr.io/lyranile/manganite:latest
-sudo systemctl reboot
-```
-
-After rebooting, confirm the running image with `sudo bootc status`.
-
-Verify the image signature:
-
-```bash
-cosign verify --key cosign.pub --new-bundle-format=false ghcr.io/lyranile/manganite
-```
-
-## Update
-
-Bootc stages updates - they apply on reboot. Previous deployment stays bootable.
-
-```bash
-ujust changelogs   # Preview incoming changes
-ujust upgrade      # Update the system
-systemctl reboot
-```
-
-Before rebooting, `bootc rollback` cancels the staged update.
-
-Rollback:
-
-```bash
-sudo bootc rollback
-sudo systemctl reboot
-```
-
-Bad update? Boot the previous deployment from the menu, or confirm deployments first with `ostree admin status`.
-
-## Secure Boot
-
-Secure Boot is supported using the Universal Blue signing key. After the first installation you will be prompted to enroll the key in your BIOS.
-
-Enter the password `universalblue` when prompted.
-
-Automatic:
-
-```bash
-ujust enroll-secure-boot-key
-```
-
-Manual:
-
-```bash
-sudo mokutil --timeout -1
-sudo mokutil --import /etc/pki/akmods/certs/akmods-ublue.der
-sudo mokutil --list-enrolled
-```
-
-If that key file is not present, download the public key from the akmods repository and import the downloaded file instead: <https://github.com/ublue-os/akmods/raw/main/certs/public_key.der>
-
-## Build
-
-See the [Justfile](./Justfile) and [Repository](#repository) for build recipes. Quick start:
-
-```bash
-just build
-just rechunk
-```
-
-Published images are rechunked with [Chunkah](https://github.com/coreos/chunkah), which strips OSTree sysroot data and turns the result into a **plain bootc image** for smaller delta updates.
-
-- **Intel/AMD:** `just build` (default) - plain base image, no NVIDIA drivers.
-- **NVIDIA:** `NVIDIA_VARIANT="open" just build` - layers the open NVIDIA akmods.
-
-Disk images are built automatically by the [`release.yml`](https://github.com/lyranile/manganite/blob/main/.github/workflows/release.yml) workflow - there is nothing to trigger by hand. Every push to `main` runs the full pipeline.
-
-## Conduct
-
-This project follows the [Universal Blue Community Guidelines](https://universal-blue.org/contributing.html). We are committed to providing a welcoming and inclusive environment for all contributors and users.
-
-## Contributing
-
-Contributions are welcome. Please open an issue or pull request on GitHub. This project follows the [Universal Blue Community Guidelines](https://universal-blue.org/contributing.html).
-
-## License
-
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
-
-### Components
-
-Manganite builds upon several open source projects:
-
-- **Fedora Linux** - base operating system foundation
-- **Universal Blue** - cloud-native desktop infrastructure (`base-main`)
-- **Umbriel** - Wayland compositor
-- **Noctalia** - desktop shell
-- **Various CNCF / Flatpak projects** - cloud-native tooling and applications
-
-All incorporated components maintain their respective licenses and attributions.
+2. [Documentation](https://lyranile.github.io/manganite/) - download, install, usage, update, configure
+1. [Download](https://lyranile.github.io/manganite/download)
+4. [Build](https://lyranile.github.io/manganite/build) - building images and disk artifacts
+1. [Discussions](https://github.com/lyranile/manganite/discussions) - strongly recommended!
+3. [Contribution](https://lyranile.github.io/manganite/contribution) - guidelines, community, license
 
 ## History
 
@@ -165,6 +34,10 @@ All incorporated components maintain their respective licenses and attributions.
     <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=lyranile/manganite&type=Date" />
   </picture>
 </a>
+
+## License
+
+This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file.
 
 ---
 

@@ -31,8 +31,8 @@ PACKAGES=(
 	polkit
 	starship
 	sushi
-	umbriel-nightly
-	xdg-desktop-portal-umbriel-nightly
+	umbriel
+	xdg-desktop-portal-umbriel
 	zsh
 )
 

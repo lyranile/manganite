@@ -17,30 +17,20 @@ if [ "$(command -v zoxide)" ]; then
 	alias cd='z'
 fi
 
-# Direnv
-if [ "$(command -v direnv)" ]; then
-	eval "$(direnv hook "${SHELL_NAME}")"
-fi
-
 # Fzf
 if [ "$(command -v fzf)" ] && [ -t 0 ]; then
 	eval "$(fzf --"${SHELL_NAME}")"
-fi
-
-# Atuin
-if [ "$(command -v atuin)" ]; then
-	eval "$(atuin init "${SHELL_NAME}")"
-fi
-
-# Mise
-if [ "$(command -v mise)" ]; then
-	eval "$(mise activate "${SHELL_NAME}")"
 fi
 
 # UV
 if [ "$(command -v uv)" ]; then
 	eval "$(uv generate-shell-completion "${SHELL_NAME}")"
 	eval "$(uvx --generate-shell-completion "${SHELL_NAME}")"
+fi
+
+# Sheldon
+if [ "$(command -v sheldon)" ]; then
+	eval "$(sheldon completions --shell "${SHELL_NAME}")"
 fi
 
 # SSH

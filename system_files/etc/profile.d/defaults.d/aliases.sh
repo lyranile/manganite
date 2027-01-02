@@ -37,19 +37,6 @@ if [ "$(command -v delta)" ]; then
 	alias diff='delta'
 fi
 
-# Docker
-if [ "$(command -v podman)" ]; then
-	alias docker='podman'
-fi
-if [ "$(command -v podman-compose)" ]; then
-	alias docker-compose='podman-compose'
-fi
-
-# Task
-if [ "$(command -v go-task)" ]; then
-	alias task='go-task'
-fi
-
 # Grep
 if [ "$(command -v ug)" ]; then
 	alias grep='ug'

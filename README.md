@@ -124,6 +124,7 @@ sudo systemctl reboot
 - [Umbriel](https://docs.noctalia.dev/umbriel/) - Wayland compositor
 - [Luciole](https://docs.noctalia.dev/luciole/) - File manager
 - [Homebrew](https://brew.sh/) - Package manager for CLI tools
+- [Sheldon](https://github.com/rossmacarthur/sheldon) - Zsh plugin manager
 - [Bazaar](https://flathub.org/apps/io.github.kolunmi.Bazaar) - Flatpak apps
 - [Secure Boot](https://github.com/ublue-os/akmods/tree/main/certs) - Supported using the Universal Blue signing key
 - [Updates](https://github.com/bootc-dev/bootc) - Automatic atomic updates

@@ -16,25 +16,10 @@ retry_installation() {
 
 retry_installation flatpak remote-add --installation="${INSTALLATION}" --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
-APPS=(
-	io.github.kolunmi.Bazaar
-	org.gnome.Calculator
-	org.gnome.Characters
-	org.gnome.clocks
-	org.gnome.Decibels
-	org.gnome.Epiphany
-	org.gnome.Loupe
-	org.gnome.Papers
-	org.gnome.Showtime
-	org.gnome.Snapshot
-	org.gnome.TextEditor
-)
+# shellcheck source=/dev/null
+source "$(dirname "$0")/../shared/flatpaks.sh"
 
-retry_installation flatpak install --installation="${INSTALLATION}" -y --noninteractive flathub "${APPS[@]}"
-
-retry_installation flatpak install --installation="${INSTALLATION}" -y --noninteractive flathub \
-	org.gtk.Gtk3theme.adw-gtk3//3.22 \
-	org.gtk.Gtk3theme.adw-gtk3-dark//3.22
+retry_installation flatpak install --installation="${INSTALLATION}" -y --noninteractive flathub "${FLATPAK_APPS[@]}"
 
 flatpak uninstall --installation="${INSTALLATION}" --unused -y --noninteractive
 

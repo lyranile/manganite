@@ -1,0 +1,69 @@
+# Sheldon configuration — see https://sheldon.cli.rs/Configuration.html
+# Default for new users (installed from /etc/skel). Edit
+# ~/.config/sheldon/plugins.toml to customize; run `sheldon lock --update`
+# to update plugins to the latest commits in the lock file.
+
+shell = "zsh"
+
+[templates]
+defer = """
+zsh-defer -c "$(cat <<'SHELDON_DEFER'
+{{ hooks?.pre | nl }}{% for file in files %}source "{{ file }}"
+{% endfor %}{{ hooks?.post | nl }}SHELDON_DEFER
+)"
+"""
+
+[plugins.zsh-defer]
+github = "romkatv/zsh-defer"
+
+[plugins.omz-git]
+github = "ohmyzsh/ohmyzsh"
+dir = "plugins/git"
+use = ["git.plugin.zsh"]
+apply = ["defer"]
+
+[plugins.omz-directories]
+github = "ohmyzsh/ohmyzsh"
+dir = "lib"
+use = ["directories.zsh"]
+apply = ["defer"]
+
+[plugins.omz-sudo]
+github = "ohmyzsh/ohmyzsh"
+dir = "plugins/sudo"
+use = ["sudo.plugin.zsh"]
+apply = ["defer"]
+
+[plugins.zsh-completions]
+github = "zsh-users/zsh-completions"
+use = ["zsh-completions.plugin.zsh"]
+
+[plugins.zsh-history-substring-search]
+github = "zsh-users/zsh-history-substring-search"
+
+[plugins.zsh-history-substring-search.hooks]
+post = '''
+bindkey "^[[A" history-substring-search-up
+bindkey "^[[B" history-substring-search-down
+'''
+
+[plugins.zsh-autosuggestions]
+github = "zsh-users/zsh-autosuggestions"
+use = ["{{ name }}.zsh"]
+apply = ["defer"]
+
+[plugins.zsh-autopair]
+github = "hlissner/zsh-autopair"
+apply = ["defer"]
+
+[plugins.zsh-you-should-use]
+github = "MichaelAquilina/zsh-you-should-use"
+apply = ["defer"]
+
+[plugins.zsh-shift-select]
+github = "jirutka/zsh-shift-select"
+apply = ["defer"]
+
+[plugins.fast-syntax-highlighting]
+github = "zdharma-continuum/fast-syntax-highlighting"
+apply = ["defer"]

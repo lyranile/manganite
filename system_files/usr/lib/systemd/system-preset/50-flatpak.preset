@@ -1,4 +1,2 @@
-enable greetd.service
 enable flatpak-nuke-fedora.service
 disable flatpak-preinstall.service
-enable brew-setup.service

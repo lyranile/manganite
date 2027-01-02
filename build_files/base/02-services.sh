@@ -19,7 +19,7 @@ systemctl --global preset-all
 systemctl disable rpm-ostreed-automatic.timer 2>/dev/null || true
 systemctl enable flatpak-nuke-fedora.service bootc-fetch-apply-updates.timer 2>/dev/null || true
 systemctl disable flatpak-preinstall.service 2>/dev/null || true
-systemctl --global enable flatpak-user-update.timer ublue-user-setup.service gtk3-theme-sync.service brew-bundle.service 2>/dev/null || true
+systemctl --global enable flatpak-user-update.timer ublue-user-setup.service gtk3-theme-sync.service 2>/dev/null || true
 systemctl --global disable bazaar.service 2>/dev/null || true
 systemctl mask systemd-remount-fs.service 2>/dev/null || true
 

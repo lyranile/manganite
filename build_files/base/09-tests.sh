@@ -4,23 +4,12 @@ echo "::group:: ===$(basename "$0")==="
 
 set -eoux pipefail
 
-IMPORTANT_PACKAGES=(
-	systemd
-	pipewire
-	wireplumber
-	greetd
-	noctalia
-	noctalia-greeter
-	adw-gtk3-theme
-	umbriel-nightly
-	xdg-desktop-portal-umbriel-nightly
-	ghostty
-	gnome-system-monitor
-	nautilus
-	zsh
-)
+# shellcheck source=/dev/null
+source "$(dirname "$0")/../shared/packages.sh"
+# shellcheck source=/dev/null
+source "$(dirname "$0")/../shared/flatpaks.sh"
 
-for package in "${IMPORTANT_PACKAGES[@]}"; do
+for package in "${SYSTEM_PACKAGES[@]}" "${ENHANCEMENT_PACKAGES[@]}"; do
 	rpm -q "$package" >/dev/null || {
 		echo "Missing package: $package... Exiting"
 		exit 1
@@ -37,20 +26,29 @@ test -f /etc/zshrc.d/plugins.zsh
 test -f /etc/profile.d/defaults.d/aliases.sh
 test -f /etc/profile.d/defaults.d/hooks.sh
 grep -q "zshrc.d/plugins.zsh" /etc/skel/.zshrc
+test -f /etc/skel/.config/sheldon/plugins.toml
+grep -q 'sheldon source' /etc/zshrc.d/plugins.zsh
+grep -q "sheldon completions --shell \"\${SHELL_NAME}\"" /etc/profile.d/defaults.d/hooks.sh
 test -f /usr/share/homebrew.tar.zst
-grep -q "/Cellar/eza/" < <(tar --zstd -tf /usr/share/homebrew.tar.zst)
+grep -q "home/linuxbrew/.linuxbrew/bin/brew" < <(tar --zstd -tf /usr/share/homebrew.tar.zst)
+test ! -f /usr/share/ublue-os/Brewfile
+test ! -f /usr/lib/systemd/user/brew-bundle.service
 test -f /etc/skel/.config/umbriel/config.toml
 test -x /usr/libexec/gtk3-theme-sync
 test "$(gsettings get org.gnome.desktop.interface gtk-theme)" = "'adw-gtk3'"
 test "$(gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark'"
 test -f /etc/flatpak/installations.d/builtin.conf
 test -f /usr/share/flatpak/remotes.d/flathub.flatpakrepo
-test -d /usr/share/flatpak/installations/builtin/app/org.gnome.Epiphany
 baked_apps="$(flatpak list --installation=builtin --app --columns=application)"
-grep -qx org.gnome.Epiphany <<<"${baked_apps}"
-grep -qx io.github.kolunmi.Bazaar <<<"${baked_apps}"
+for app in "${FLATPAK_APPS[@]}"; do
+	grep -qx "$app" <<<"${baked_apps}"
+done
 if systemctl is-enabled flatpak-preinstall.service >/dev/null 2>&1; then
 	echo "flatpak-preinstall.service must stay disabled (apps are baked into the image)"
+	exit 1
+fi
+if ! systemctl is-enabled brew-setup.service >/dev/null 2>&1; then
+	echo "brew-setup.service must stay enabled (brew kept as an optional CLI installer)"
 	exit 1
 fi
 

@@ -13,23 +13,26 @@ umbriel msg config-reload
 umbriel keyboard-layouts
 ```
 
-## Homebrew
+## CLI tools
 
-Use Homebrew `brew` for CLI tools instead of `mise` and other installers like `dnf`.
+System packages are installed with the image via `dnf`.
+User packages as forumals are installed with `brew`:
 
 ```sh
-brew bundle --file=/usr/share/ublue-os/Brewfile
+brew install <formula>
 ```
 
 ## Terminal
 
-System configs are managed in `/etc` and update with the image
+System configs live in `/etc` and update with the image.
 Personal overrides survive updates in `$HOME`:
 
 - **Environments**: `/etc/profile.d/defaults.sh` (and `defaults.d/`)
 - **Zsh Plugins**: `/etc/zshrc.d/plugins.zsh`
-- **Terminal Shell**: `/etc/xdg/ghostty/config`
-- **Your overrides**: `~/.zshrc`, `~/.bashrc`
+- **Zsh Manager**: `/etc/skel/.config/sheldon/plugins.toml` (and `~/.config/sheldon/plugins.toml`)
+- **Prompt**: `/etc/skel/.config/starship.toml` (and `~/.config/starship.toml`)
+- **Terminal Shell**: `/etc/xdg/ghostty/config` (and `~/.config/ghostty/config`)
+- **Shell Rc**: `~/.zshrc`, `~/.bashrc`
 
 ## Commands
 
